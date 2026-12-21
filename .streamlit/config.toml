@@ -3,5 +3,5 @@
 toolbarMode = "minimal"
 
 [theme]
-# always the light theme, whatever the browser or OS dark-mode setting (same look as on the laptop)
-base = "light"
+# selalu tema gelap, tidak ikut pengaturan browser
+base = "dark"

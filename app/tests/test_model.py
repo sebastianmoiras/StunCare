@@ -83,7 +83,7 @@ def test_streamlit_week_mode():
     assert len(at.tabs) == 7
 
 
-# ---------------------------------------------------------------- budget (16-12-2026)
+# ---------------------------------------------------------------- budget
 OIL_RP = M.OIL["rupiah_per_hari"]
 
 
@@ -131,7 +131,7 @@ def test_streamlit_app_with_small_budget():
 
 
 def test_budget_buys_variety():
-    # 19-12-2026: more budget -> more distinct foods over the menus; stops when no new food fits
+    # more budget -> more distinct foods over the menus; stops when no new food fits
     tight_budget = M.CFG["MILP_COST"]["1-3"] + OIL_RP + 1
     tight = M.alternatives("1-3", budget=tight_budget)
     loose = M.alternatives("1-3", budget=20_000)
@@ -144,7 +144,7 @@ def test_budget_buys_variety():
 
 @pytest.mark.parametrize("algo", ["ga", "bpso", "pso"])
 def test_budget_below_minimum_metaheuristics(algo):
-    # 20-12-2026: budget below the cheapest AKG menu -> every method gives a menu within the budget, flagged short,
+    # budget below the cheapest AKG menu -> every method gives a menu within the budget, flagged short,
     # with the lowest % AKG reported (a metaheuristic that finds nothing falls back to the labelled MILP menu)
     r = M.solve_day("1-3", algo, budget=16_000, max_evals=20_000)
     assert r["ok"] and r["short"] and 0 < r["min_pct"] < 100

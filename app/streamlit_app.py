@@ -1,13 +1,13 @@
 """
 StunCare -- menu bahan makanan balita 12-59 bulan, biaya minimum, memenuhi AKG (pencegahan stunting),
-dengan anggaran harian (16-12-2026: anggaran ikut dioptimasi, lihat app/model.py solve_day).
+dengan anggaran harian (lihat solve_day di app/model.py).
 
 Model = model skripsi (notebooks/stuncare_skripsi.ipynb), dibaca lewat app/model.py.
 Jalankan dari root repo:   streamlit run app/streamlit_app.py
 """
 
 # File layout: imports and labels -> sidebar (inputs) -> header + model explanation -> compute the menus
-# (cached) -> show_menu() for one menu (menu table, nutrient chart, shopping list) -> 1-day tabs or 7-day plan.
+# (cached) -> show_menu() for one menu (menu table, nutrient chart, shopping list) -> 1-day overview or 7-day plan.
 # The model itself is in app/model.py; this file is only the user interface.
 
 from __future__ import annotations

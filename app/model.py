@@ -7,7 +7,7 @@ below are copied from the notebook cells #5.2 (DayProblem), #5.3 (solve_milp) an
 additions for the app:
   * solve_milp(..., must=...) : foods the user wants in the menu (u_i >= 1);
   * DayProblem(data=...)      : the caller may pass the data without the foods the user avoids;
-  * budget (16-12-2026)       : solve_milp(budget=...) adds cost <= budget; when the budget is below the cheapest
+  * budget                    : solve_milp(budget=...) adds cost <= budget; when the budget is below the cheapest
                                 menu that meets AKG, solve_milp(maxmin=True) gives the best menu within the budget
                                 (highest lowest-% AKG); prefer_new / differ_from give other menus within the budget.
 With every app option off, the model is exactly the notebook model.
@@ -140,7 +140,7 @@ class DayProblem:
         self.q_animal = [q for q, (_, p) in enumerate(POSITIONS) if p == ANIMAL]
         self.q_plant = [q for q, (_, p) in enumerate(POSITIONS) if p == PLANT]
         self.budget = None                          # app: Rp for the foods; None = no budget (notebook model)
-        # app, budget below the cheapest AKG menu (20-12-2026): AKG minimums become the objective, not constraints
+        # app, budget below the cheapest AKG menu: AKG minimums become the objective, not constraints
         self.soft_akg = False
         self.akg_min = np.array([akg(age, c) for c in MIN_NUTS])            # AKG of the nutrients with a minimum
         self.oil_min = np.array([OIL_DAILY.get(c, 0.0) for c in MIN_NUTS])  # their share from cooking oil
@@ -539,7 +539,7 @@ def solve_day(age, algo="milp", avoid=(), must=(), seed=0, max_evals=MAX_EVALS, 
                                  seconds=r["seconds"], short=True, min_pct=r["min_pct"])
         if algo == "milp":
             return milp_short
-        # metaheuristic (20-12-2026): budget, UL, energy cap and menu pattern stay hard (Deb violation); the AKG
+        # metaheuristic: budget, UL, energy cap and menu pattern stay hard (Deb violation); the AKG
         # shortfall becomes the objective (DayProblem.soft_akg)
         prob.budget, prob.soft_akg = food_budget, True
         m = RUNNERS[algo](prob, seed=seed, max_evals=max_evals, **TUNED[algo])
@@ -635,7 +635,7 @@ MAX_MENUS = 10      # app default limit of alternative menus per click (± 6 s p
 
 def alternatives(age, n=MAX_MENUS, differ=DIFFER_DEFAULT, algo="milp", avoid=(), must=(), seed=0, once=(),
                  budget=None):
-    """Up to n different menus for one day, each within the budget: the budget buys variety (19-12-2026).
+    """Up to n different menus for one day, each within the budget: the budget buys variety.
     Within one day variety is already fixed by the menu pattern (lauk/sayur/buah never repeat), so a bigger budget
     adds variety through more alternative menus with foods not shown yet.
     MILP: each later menu uses as few foods of the `differ` parts already shown as possible (then cheapest) and is
