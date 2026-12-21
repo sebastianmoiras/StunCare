@@ -1,3 +1,7 @@
 [client]
 # hide the "Deploy" button and developer menu items for users
 toolbarMode = "minimal"
+
+[theme]
+# always the light theme, whatever the browser or OS dark-mode setting (same look as on the laptop)
+base = "light"
