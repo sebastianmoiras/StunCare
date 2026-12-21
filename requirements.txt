@@ -1,0 +1,7 @@
+# Runtime dependencies of the Streamlit app (app/streamlit_app.py), used by Streamlit Community Cloud.
+# Pinned to the versions the app is tested with (Python 3.12). Full environment for the notebook: requirements-dev.txt
+numpy==2.5.3
+pandas==3.0.6
+scipy==1.18.1          # includes the HiGHS MILP solver (scipy.optimize.milp)
+streamlit==1.64.0
+altair==6.3.0

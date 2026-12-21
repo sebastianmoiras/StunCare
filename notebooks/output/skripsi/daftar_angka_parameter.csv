@@ -1,0 +1,50 @@
+bagian,parameter,nilai,dasar,justifikasi
+#2,Urutan pra-pemrosesan,sheet urutan_preprocessing (14-12-2026),Desain,"Gizi dibersihkan dulu tanpa harga, lalu daftar bersih dilabeli harga; jumlah tiap langkah dicek = sheet"
+#2.1,"Aturan filter 1a, 1b, 2, 3",kode TKPI R/P; 5 kelompok di luar PGS; daftar olahan & keamanan,Resmi,"Kode TKPI (mentah/olahan), PGS (pokok, lauk, sayur, buah), rujukan keamanan/halal per bahan di #2.1.3"
+#2.1.4,Wakil varietas,satu item versi umum per grup (daftar tim),Desain,"Keputusan tim, sheet perwakilan_varietas; dipilih dari nama sebelum harga dilihat"
+#2.3,BDD kosong,dibuang (tidak diisi),Desain,Biaya per gram dimakan tidak bisa dihitung; angka yang tidak ada di TKPI tidak ditebak
+#2.7,Harga,median min. 5 listing marketplace per 100 g berat beli; tanpa harga dibuang,Data,Dilabeli setelah data gizi bersih (#2.6); koma ribuan dibersihkan; bahan < 5 link dicetak di #2.7
+#2.4.1,Rentang jumlah proksimat,95–105 g per 100 g,Resmi,"FAO/INFOODS (2012) Guidelines for Checking Food Composition Data, hlm. 13: acceptable 95–105 g"
+#2.4.2,Nilai gizi janggal,daftar tertutup 22 bahan (dicek manual),Data,"Tembaga ratusan mg/100 g, placeholder 9999, abu ikan > 6 g, energi ≠ 4P+9L+4KH; dibuang, tidak dikoreksi"
+#2.5,Aturan UL pada porsi minimum,dibuang jika porsi minimum > UL harian 1–3 th dan 4–6 th,Resmi,UL DRI + porsi minimum Kemenkes (2023): bahan yang porsi terkecilnya melewati UL kedua umur tidak mungkin dipilih; yang hanya melewati UL 1–3 th disimpan untuk menu 4–6 th
+#2.9,Minyak goreng,5 g per makan berat × 3 = 15 g/hari,Resmi,Kemenkes (2023) tabel 2.6
+#2.9,β-karoten minyak,0,Literatur,Tay (2007) J Oil Palm Res 19(2):421–427; Souganidis dkk. (2013) Nutrients 5(8):3257–3271; Matvaretabellen Palmeolje
+#3.1,Faktor vitamin A,RE = retinol + β-karoten/6 (karoten total/12 jika β-karoten kosong),Resmi,FAO/WHO (2002) Human Vitamin and Mineral Requirements; karoten total/12 = pendekatan konservatif (#3.1)
+#1.3,AKG 17 zat gizi,tabel #1.3,Resmi,"Permenkes RI No. 28/2019, Lampiran tabel 1–3"
+#5.0,Batas atas energi,130 % AKG energi per hari,Resmi,Siswanto dkk. (2014) SKMI 2014 Kemenkes hlm. 12 & 79: kategori 'sesuai AKG' = 100 - <130 % AKE (juga balita); asal cut-off tidak disebut (#6.9)
+#1.3,Batas atas: UL 7 zat gizi + CDRR natrium,tabel #1.3,Resmi,DRI Tolerable Upper Intake Levels (NCBI NBK545442 App. J tabel 8–9); vitamin A pada retinol saja; natrium: NASEM (2019) CDRR 1.200 / 1.500 mg (UL natrium tidak ditetapkan)
+#1.3,Porsi minimum per posisi,"pokok 50 g, lauk_hewani 30 g, lauk_nabati 25 g, sayur 30 g, buah 50 g",Resmi,"Kemenkes (2023) tabel 2.6, dipakai sebagai batas bawah (keputusan tim 23-11-2026)"
+#1.3,Template menu,3 makan berat × 5 posisi + 2 selingan buah = 17 posisi,Resmi + Desain,WHO/PAHO 2003 hlm. 4: 3–4 kali makan + 1–2 selingan (12–24 bln; 3 = batas bawah); Juknis PMT Pasal 1 angka 13: menu utama = pagi/siang/malam; buah 2 selingan = keputusan tim 23-11-2026
+#1.3,Lauk hewani per makan berat,"2 posisi × ≥ 30 g, jenis berbeda","Resmi, diadaptasi","Perdirjen Kesmas 1622/2023 tabel 2.6 (lauk hewani 1 dan 2) dan hlm. 28 (2 jenis hewani berbeda); untuk PMT, diterapkan ke makan berat"
+#3.3,Jenis lauk hewani,"telur, ikan, unggas, daging",Resmi + Data,"Empat jenis dari contoh hlm. 28 (telur, ikan, ayam, daging); dipetakan dari kelompok TKPI + nama bahan (ayam, bebek, angsa = unggas)"
+#4.5,Natrium,tanpa batas minimum; total per hari ≤ CDRR,Literatur + Resmi,Sumber utama natrium = garam (WHO Sodium reduction; Brown dkk. 2009; Sari dkk. 2021); garam tidak dimodelkan
+#1.3,Kelipatan berat STEP_G,5 g,Resmi + Literatur,"Berat penukar PGS 2014 hlm. 10–11, 90 dan porsi minimum Tabel 2.6 kelipatan 5 g (https://peraturan.go.id/files/bn1110-2014.pdf); porsi bulat: Stern dkk. 2023 PHN 26(8):1715 (https://doi.org/10.1017/S1368980023000927), Aguilera Moreno 2026 arXiv 2605.13849 (https://arxiv.org/abs/2605.13849)"
+#1.3,Variasi dalam 1 hari,"lauk_hewani, lauk_nabati, sayur, buah tidak diulang; pokok boleh sama",Desain (dasar PGS),"PGS 2014 hlm. 8 (beragam dalam setiap kelompok pangan), hlm. 29, hlm. 87 (nasi 3–4 porsi/hari) (https://peraturan.go.id/files/bn1110-2014.pdf); Stern dkk. 2023 (batasan pengulangan demi variasi, https://doi.org/10.1017/S1368980023000927); SKMI 2014 hlm. 26 (beras makanan pokok 97,7 %, http://www.badankebijakan.kemkes.go.id/repositori/id/eprint/4741/); keputusan user 16-12-2026"
+#1.3,Lauk hewani ≥ nabati,gram hewani ≥ gram nabati per hari,"Resmi, diadaptasi","Tabel 2.6 Perdirjen Kesmas 1622/2023: 2 × 30 g hewani vs 25 g nabati per makan (https://kesprimkom.kemkes.go.id/assets/uploads/contents/others/2023Perdirjenkesmas1622.pdf); PGS 2014 hlm. 33–34, 70: mutu protein hewani lebih baik (https://peraturan.go.id/files/bn1110-2014.pdf); keputusan user 16-12-2026"
+#5.2,Batas pencarian berat,berat yang sendirian memenuhi 100 % AKG energi,Desain,Rentang yang dibutuhkan enkoding; #5.3 mengecek optimum MILP tidak berubah saat rentang dilebarkan 2 kali
+#5.2,Nilai gizi kosong di model,dihitung 0 (tidak menyumbang),Desain,"#2.2: tidak ada imputasi; pemenuhan AKG jadi konservatif, risiko UL tercatat sebagai keterbatasan"
+#5.2,Urutan bahan di gen,komponen utama pertama (PCA) profil gizi,Desain,"Bahan bersebelahan bergizi mirip, sehingga langkah kecil algoritma = perubahan kecil pada menu"
+#5.2,Penanganan batasan,"aturan kelayakan Deb, tanpa penalti",Literatur,Deb (2000) Comput Methods Appl Mech Eng 186(2–4):311–338; tidak ada bobot penalti yang harus dipilih
+#5.2,Toleransi feasible TOL,1e-09,Desain,Toleransi pembulatan bilangan pecahan komputer
+#5.3,Batas waktu MILP,600 s,Desain,Plafon saja; MILP selesai dan terbukti optimal jauh sebelum batas ini (#5.3)
+#5.4,Bobot inersia PSO,turun linear w_max → w_min,Literatur + Tuning,"Bobot inersia: Shi & Eberhart (1998) IEEE ICEC 69–73; nilai w_max, w_min dari tuning"
+#5.4,Aturan BPSO,"sigmoid(kecepatan) = peluang bit 1, tanpa inersia",Literatur,"Kennedy & Eberhart (1997) A discrete binary version of the particle swarm algorithm, IEEE SMC, 4104–4108"
+#5.4,BITS per gen BPSO,12,Data,Jumlah bit terkecil agar 2^BITS ≥ pilihan terbanyak (bahan per posisi atau langkah berat)
+#5.4,Parameter awal uji cepat,INITIAL (#5.4),Desain,Hanya uji jalan kode; tidak dipakai di perbandingan
+#5.5,Parameter PSO,"pop=40, w_max=0.941, w_min=0.167, c1=2.123, c2=1.093, vmax_frac=0.05",Tuning,Konfigurasi dengan median peringkat Deb terkecil dari random search #5.5
+#5.5,Parameter GA,"pop=20, pc=0.81, pm_genes=1.0, sigma=0.2, tournament_k=2, elitism=1, crossover_kind=uniform",Tuning,Konfigurasi dengan median peringkat Deb terkecil dari random search #5.5
+#5.5,Parameter BPSO,"pop=40, c1=2.488, c2=0.924, vmax=4.365",Tuning,Konfigurasi dengan median peringkat Deb terkecil dari random search #5.5
+#5.5,Ruang pencarian tuning,tabel #5.5,Desain + Literatur,"Rentang mencakup nilai umum: w 0,9→0,4 dan c1 = c2 = 2 (Freitas dkk. 2020 Entropy 22(3):362), pc 0,6–0,95, mutasi 1/n, turnamen 2, pop 20–100 (Hassanat dkk. 2019 Information 10(12):390); Vmax BPSO 1–10 = Fanny dkk. (2019) tabel 5–6; sigma/elitism = desain (#5.5)"
+#5.5,Strategi tuning,"random search, 40 konfigurasi × 2 umur × 10 seed",Literatur + Desain,"Bergstra & Bengio (2012) JMLR 13: random search lebih efisien dari grid; 40 = desain, dicek di #5.5.1: pemenang semua algoritma sudah ada di 30 konfigurasi pertama"
+#5.5,Seed tuning,1000–1009,Desain,"Terpisah dari seed perbandingan, supaya tidak bias; semua algoritma di-tuning sama (Osaba dkk. 2021 bag. 8)"
+#5.5,Seed pembangkit konfigurasi,2026,Desain,Agar konfigurasi acak bisa diulang persis
+#5.5,Proses paralel N_JOBS,6,Desain,Hanya mempercepat tuning; hasil sama dengan run berurutan (seed per run). Perbandingan #6.1 sengaja berurutan
+#6,Anggaran evaluasi MAX_EVALS,"200,000",Literatur + Data,"MaxFES terkecil CEC 2022 (Kumar dkk. 2021, Tech. Report, hlm. 14: D = 10 → 200.000; soal ini 34 gen, jadi acuan, bukan aturan); kecukupan dicek dengan data sendiri (#6.3.1); anggaran sama untuk semua (LaTorre dkk. 2021 bag. 3.1); diukur dalam evaluasi, bukan detik (Wang dkk. 2022, ACM TELO 2(1):3, bag. 2.2)"
+#6.3.1,Titik anggaran fixed-budget,"25,000, 50,000, 100,000, 150,000, 200,000",Desain,"1/8, 1/4, 1/2, 3/4, dan seluruh MAX_EVALS: hanya titik baca pada run yang sama (tidak ada run tambahan); CEC 2022 hlm. 14 juga mencatat galat di titik anggaran antara"
+#6,Jumlah seed,30 (seed 0–29),Literatur + Desain,"30 run = standar CEC 2022 (Kumar dkk. 2021, Tech. Report, hlm. 14: 'Runs / problem: 30'); seed tetap supaya bisa diulang (laporan yang sama); nilai seed = desain"
+#6,Uji statistik,Mann–Whitney U dua sisi,Literatur,Mann & Whitney (1947) Ann Math Stat 18(1):50–60; non-parametrik dianjurkan LaTorre dkk. (2021) bag. 4.1 dan Osaba dkk. (2021) Swarm Evol Comput 64:100888 bag. 6.4; hanya antar-metaheuristik (MILP deterministik)
+#6,Koreksi banyak uji,Holm,Literatur,"Holm (1979) Scand J Stat 6:65–70; koreksi wajib menurut LaTorre dkk. (2021) bag. 4.1, Holm disebut Osaba dkk. (2021) bag. 6.4"
+#6,Ukuran efek,A12,Literatur,Vargha & Delaney (2000) J Educ Behav Stat 25(2):101–132
+#6,Tingkat signifikansi α,"0,05",Desain,Konvensi umum; nilai p yang sebenarnya tetap dilaporkan
+#6.7,Titik waktu kualitas vs waktu,"0.1, 0.25, 0.5, 1, 1.5, 2, 3, 5, 10, 20 s",Desain,Mencakup dari jauh di bawah waktu satu run metaheuristik sampai lewat waktu MILP terbukti optimal dan beberapa run metaheuristik penuh (multi-start)
+#6.7,Ulangan MILP per batas waktu,3,Desain,"Waktu komputasi diukur, jadi diulang; dilaporkan median"

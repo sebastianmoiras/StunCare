@@ -1,0 +1,194 @@
+{
+ "dibuat_dari": "v2/stuncare_skripsi.ipynb #9",
+ "AKG": {
+  "1-3": {
+   "energi_kkal": 1350.0,
+   "protein_g": 20.0,
+   "lemak_g": 45.0,
+   "karbohidrat_g": 215.0,
+   "serat_g": 19.0,
+   "kalsium_mg": 650.0,
+   "fosfor_mg": 460.0,
+   "besi_mg": 7.0,
+   "natrium_mg": 800.0,
+   "kalium_mg": 2600.0,
+   "tembaga_mg": 0.34,
+   "seng_mg": 3.0,
+   "vitamin_a_re": 400.0,
+   "thiamin_mg": 0.5,
+   "riboflavin_mg": 0.5,
+   "niasin_mg": 6.0,
+   "vitamin_c_mg": 40.0
+  },
+  "4-6": {
+   "energi_kkal": 1400.0,
+   "protein_g": 25.0,
+   "lemak_g": 50.0,
+   "karbohidrat_g": 220.0,
+   "serat_g": 20.0,
+   "kalsium_mg": 1000.0,
+   "fosfor_mg": 500.0,
+   "besi_mg": 10.0,
+   "natrium_mg": 900.0,
+   "kalium_mg": 2700.0,
+   "tembaga_mg": 0.44,
+   "seng_mg": 5.0,
+   "vitamin_a_re": 450.0,
+   "thiamin_mg": 0.6,
+   "riboflavin_mg": 0.6,
+   "niasin_mg": 8.0,
+   "vitamin_c_mg": 45.0
+  }
+ },
+ "UPPER_LIMITS": {
+  "1-3": {
+   "retinol_mcg": 600.0,
+   "vit_c_mg": 400.0,
+   "kalsium_mg": 2500.0,
+   "tembaga_mg": 1.0,
+   "besi_mg": 40.0,
+   "fosfor_mg": 3000.0,
+   "seng_mg": 7.0,
+   "natrium_mg": 1200.0
+  },
+  "4-6": {
+   "retinol_mcg": 900.0,
+   "vit_c_mg": 650.0,
+   "kalsium_mg": 2500.0,
+   "tembaga_mg": 3.0,
+   "besi_mg": 40.0,
+   "fosfor_mg": 3000.0,
+   "seng_mg": 12.0,
+   "natrium_mg": 1500.0
+  }
+ },
+ "UL_BY_COL": {
+  "retinol_mcg": "retinol_mcg",
+  "vitamin_c_mg": "vit_c_mg",
+  "kalsium_mg": "kalsium_mg",
+  "tembaga_mg": "tembaga_mg",
+  "besi_mg": "besi_mg",
+  "fosfor_mg": "fosfor_mg",
+  "seng_mg": "seng_mg",
+  "natrium_mg": "natrium_mg"
+ },
+ "NOT_MIN_CONSTRAINT": [
+  "natrium_mg"
+ ],
+ "POSITION_MIN_G": {
+  "pokok": 50.0,
+  "lauk_hewani": 30.0,
+  "lauk_nabati": 25.0,
+  "sayur": 30.0,
+  "buah": 50.0
+ },
+ "SLOT_TEMPLATE": [
+  [
+   "pagi",
+   [
+    "pokok",
+    "lauk_hewani",
+    "lauk_hewani",
+    "lauk_nabati",
+    "sayur"
+   ]
+  ],
+  [
+   "selingan pagi",
+   [
+    "buah"
+   ]
+  ],
+  [
+   "siang",
+   [
+    "pokok",
+    "lauk_hewani",
+    "lauk_hewani",
+    "lauk_nabati",
+    "sayur"
+   ]
+  ],
+  [
+   "selingan sore",
+   [
+    "buah"
+   ]
+  ],
+  [
+   "malam",
+   [
+    "pokok",
+    "lauk_hewani",
+    "lauk_hewani",
+    "lauk_nabati",
+    "sayur"
+   ]
+  ]
+ ],
+ "STEP_G": 5.0,
+ "ENERGY_MAX_PCT": 130.0,
+ "NO_REPEAT_POSITIONS": [
+  "lauk_hewani",
+  "lauk_nabati",
+  "sayur",
+  "buah"
+ ],
+ "ANIMAL_OVER_PLANT_G": 0.0,
+ "OIL": {
+  "kode": "KR012",
+  "nama_bahan": "Minyak kelapa sawit",
+  "gram_per_hari": 15.0,
+  "rupiah_per_hari": 325.5,
+  "gizi_per_hari": {
+   "energi_kkal": 132.6,
+   "protein_g": 0.0,
+   "lemak_g": 15.0,
+   "karbohidrat_g": 0.0,
+   "serat_g": 0.0,
+   "kalsium_mg": 0.0,
+   "fosfor_mg": 0.0,
+   "besi_mg": 0.0,
+   "natrium_mg": 0.0,
+   "kalium_mg": 0.0,
+   "tembaga_mg": 0.0,
+   "seng_mg": 0.0,
+   "thiamin_mg": 0.0,
+   "riboflavin_mg": 0.0,
+   "niasin_mg": 0.0,
+   "vitamin_c_mg": 0.0,
+   "vitamin_a_re": 0.0,
+   "retinol_mcg": 0.0
+  }
+ },
+ "MAX_EVALS": 200000,
+ "TUNED": {
+  "pso": {
+   "pop": 40,
+   "w_max": 0.941,
+   "w_min": 0.167,
+   "c1": 2.123,
+   "c2": 1.093,
+   "vmax_frac": 0.05
+  },
+  "ga": {
+   "pop": 20,
+   "pc": 0.81,
+   "pm_genes": 1.0,
+   "sigma": 0.2,
+   "tournament_k": 2,
+   "elitism": 1,
+   "crossover_kind": "uniform"
+  },
+  "bpso": {
+   "pop": 40,
+   "c1": 2.488,
+   "c2": 0.924,
+   "vmax": 4.365
+  }
+ },
+ "MILP_COST": {
+  "1-3": 17253.38,
+  "4-6": 16301.779999999999
+ }
+}

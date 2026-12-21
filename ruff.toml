@@ -1,0 +1,29 @@
+# Ruff linter settings for the StunCare code (app/ and notebooks/).
+# Run from the repo root:   python -m ruff check .
+target-version = "py311"
+line-length = 120
+extend-exclude = [".venv", "notebooks/output"]
+
+[lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes: unused names, undefined names
+    "I",    # import sorting
+    "B",    # flake8-bugbear: likely bugs
+    "UP",   # pyupgrade: modern syntax for the target version
+]
+ignore = [
+    "E702", # several statements on one line with ";" (used on purpose in the compact model code)
+    "E741", # short names like `l` / `I` are matrix / index names here
+    "B905", # zip() without strict=: the zipped sequences have equal length by construction
+]
+
+[lint.per-file-ignores]
+# notebooks import where a step first needs a library and use names defined in earlier cells
+"*.ipynb" = ["E402", "F821", "B018"]
+# app modules add their own folder to sys.path before importing local modules
+"app/**" = ["E402"]
+
+[lint.isort]
+known-first-party = ["model"]

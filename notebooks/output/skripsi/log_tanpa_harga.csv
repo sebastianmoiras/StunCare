@@ -1,0 +1,77 @@
+kode,nama_bahan,kelompok,jumlah_varietas
+AR009,"Beras ladang, mentah",Serealia,1
+AR012,"Beras tumbuk, mentah",Serealia,1
+AR021,"Jampang huma, mentah",Serealia,1
+BR011,"Hofa/ubi hutan, segar",Umbi,1
+BR012,"Kaburan, ubi, segar",Umbi,1
+BR017,Lepok/ubi rumput,Umbi,1
+BR023,"Sente, talas, segar",Umbi,1
+CR002,"Kacang babi, kering",Kacang,1
+CR003,"Kacang belimbing (kecipir), kering",Kacang,1
+CR007,"Kacang endel, biji, kering",Kacang,1
+CR009,"kacang galing, segar",Kacang,1
+CR022,"Kacang lebui/ iris, kering",Kacang,1
+CR029,"Kacang panjang, biji, kering",Kacang,1
+CR034,"Kacang tunis, kering",Kacang,1
+CR035,"Kacang uci, kering",Kacang,1
+CR039,"Komak polong, segar",Kacang,2
+CR040,"Koro andong, kering",Kacang,1
+CR042,"Koro kerupuk, biji, segar",Kacang,1
+CR043,"Koro loke, biji, segar",Kacang,1
+CR045,"Koro wedus, biji, kering",Kacang,1
+DR001,"Akar tonjong, segar",Sayuran,1
+DR012,Buah merah,Sayuran,1
+DR019,"Daun bebuas, segar",Sayuran,1
+DR020,"Daun belem, segar",Sayuran,1
+DR022,"Daun gandaria, segar",Sayuran,1
+DR024,"Daun gedi kecil, segar",Sayuran,2
+DR025,"Daun gelang, segar",Sayuran,1
+DR026,"Daun gunda bali, segar",Sayuran,2
+DR043,"Daun koro, segar",Sayuran,1
+DR054,"Daun matel ambon, segar",Sayuran,1
+DR058,"Daun oyong, segar",Sayuran,1
+DR069,"Daun simpur, segar",Sayuran,1
+DR086,Jamur encik,Sayuran,1
+DR091,Jamur sagu,Sayuran,1
+DR096,"Kacang mekah, polong, segar",Sayuran,1
+DR098,Kacang ranti polong,Sayuran,1
+DR099,"Kalakai, segar",Sayuran,1
+DR103,Karawila,Sayuran,1
+DR115,"Koro kerupuk, polong",Sayuran,1
+DR116,"Koro wedus, polong",Sayuran,1
+DR132,"Pepare ular, segar",Sayuran,1
+DR143,"Sawi taiwan, segar",Sayuran,1
+DR150,"Taoge kacang tunggak, segar",Sayuran,1
+DR163,"Uceng/ bunga melinjo, segar",Sayuran,1
+ER002,"Anggur hutan, segar",Buah,1
+ER007,"Biwah, segar",Buah,1
+ER008,"Buah atung, segar",Buah,1
+ER009,"Buah kelenting, segar",Buah,1
+ER010,"Buah kom, segar",Buah,1
+ER014,"Buah negri, segar",Buah,1
+ER018,"Buah ruruhi, segar",Buah,1
+ER020,"Carica papaya, segar",Buah,1
+ER027,"Erbis, segar",Buah,1
+ER029,"Gatep, segar",Buah,1
+ER036,"Jeruk banjar, segar",Buah,1
+ER049,"Kokosan, segar",Buah,1
+ER051,"Langsat, segar",Buah,1
+ER075,"Pisang angleng (pisang ampyang), segar",Buah,1
+ER076,"Pisang ayam, segar",Buah,1
+ER077,"Pisang gapi, segar",Buah,1
+ER078,"Pisang goroho, segar",Buah,1
+ER080,"Pisang kayu, segar",Buah,1
+ER082,"Pisang ketip, segar",Buah,1
+ER083,"Pisang kidang, segar",Buah,1
+ER090,"Pisang rotan, segar",Buah,1
+ER091,"Pisang talas, segar",Buah,1
+ER092,Pisang tujuh bulan,Buah,1
+ER093,"Pisang ua, segar",Buah,1
+ER103,"Sawo kecik, segar",Buah,1
+ER112,"Wani, segar",Buah,1
+FR014,"Belibis, daging, segar",Daging,1
+FR034,Ulat sagu segar,Daging,1
+GR036,"Ikan keru-keru, segar",Ikan,1
+GR051,"Ikan paling, segar",Ikan,1
+GR056,"Ikan saluang, segar",Ikan,1
+GR059,"Ikan sepat, segar",Ikan,1

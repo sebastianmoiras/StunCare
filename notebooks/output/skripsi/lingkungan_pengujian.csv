@@ -1,0 +1,19 @@
+komponen,nilai
+CPU,"AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD"
+core fisik / logis,8 / 16
+RAM (GB),15.3
+sistem operasi,Windows 10 (10.0.26300)
+Python,3.11.5
+numpy,2.4.6
+pandas,3.1.1
+scipy,1.17.1
+joblib,1.6.0
+matplotlib,3.11.2
+tqdm,4.70.1
+solver MILP,HiGHS lewat scipy.optimize.milp (scipy 1.17.1)
+proses paralel (N_JOBS),6
+seed perbandingan,0–29 (30 run per algoritma per skenario)
+seed tuning,1000–1009; konfigurasi acak: numpy default_rng(2026)
+anggaran evaluasi per run,"200,000"
+batas waktu MILP (detik),600.0
+tanggal run,2026-12-19 23:28
