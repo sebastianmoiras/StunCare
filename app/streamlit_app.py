@@ -232,8 +232,6 @@ if must and algo != "milp":
 # nothing to show until the button is pressed once; the last result is kept in session_state so the page
 # can be redrawn (e.g. switching tabs) without recomputing
 if not go and "result" not in st.session_state:
-    st.info("Isi umur anak dan anggaran per hari pada panel kiri, lalu tekan Buat menu. "
-            "Pada layar HP, panel dibuka melalui tanda » di kiri atas.")
     st.stop()
 if go:
     with st.spinner("Menghitung menu…"):
