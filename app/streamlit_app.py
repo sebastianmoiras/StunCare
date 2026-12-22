@@ -43,7 +43,12 @@ NUT_LABEL = {"energi_kkal": "Energi (kkal)", "protein_g": "Protein (g)", "lemak_
              "fosfor_mg": "Fosfor (mg)", "besi_mg": "Besi (mg)", "natrium_mg": "Natrium (mg)",
              "kalium_mg": "Kalium (mg)", "tembaga_mg": "Tembaga (mg)", "seng_mg": "Seng (mg)",
              "vitamin_a_re": "Vitamin A (mcg RE)", "thiamin_mg": "Thiamin (mg)", "riboflavin_mg": "Riboflavin (mg)",
-             "niasin_mg": "Niasin (mg)", "vitamin_c_mg": "Vitamin C (mg)"}
+             "niasin_mg": "Niasin (mg)", "vitamin_c_mg": "Vitamin C (mg)", "retinol_mcg": "Vitamin A, retinol (mcg)"}
+
+
+# 1544.43 -> "1.544,4" (Indonesian number format)
+def num(x):
+    return f"{x:,.1f}".replace(",", "#").replace(".", ",").replace("#", ".")
 
 
 # 16606.2 -> "Rp 16.606" (Indonesian thousands dot)
@@ -311,8 +316,19 @@ def show_menu(r, key):
                      alt.Tooltip("maks:Q", title=f"Batas energi ({M.ENERGY_MAX_PCT or 0:g} % AKG)", format=".0f")])
         rule = alt.Chart(pd.DataFrame({"x": [100]})).mark_rule(color=REF_INK, strokeDash=[4, 3]).encode(x="x:Q")
         st.altair_chart(bars + rule, use_container_width=True)
-        st.caption(f"Garis putus-putus menandai 100 % AKG. Energi dibatasi paling banyak {M.ENERGY_MAX_PCT or 0:g} % "
-                   "AKG. Natrium hanya diberi batas atas karena garam dan bumbu tidak dihitung.")
+        st.caption("Garis putus-putus menandai 100 % AKG. Natrium hanya diberi batas atas karena garam dan bumbu "
+                   "tidak dihitung.")
+        st.subheader("Batas atas asupan")
+        lim = prob.upper_limits(r["F"], r["G"])   # same limits as the model constraints
+        st.dataframe(pd.DataFrame({
+            "Zat gizi": lim["zat_gizi"].map(NUT_LABEL),
+            "Asupan": lim["total"].map(num),
+            "Batas atas": lim["batas"].map(num),
+            "% batas": lim["pct_batas"].map("{:.0f} %".format),
+        }), hide_index=True, use_container_width=True)
+        st.caption(f"Batas atas mengikuti UL IOM/NASEM, CDRR untuk natrium, dan energi paling banyak "
+                   f"{M.ENERGY_MAX_PCT or 0:g} % AKG. UL vitamin A hanya berlaku untuk retinol (vitamin A dari bahan "
+                   "hewani), sehingga vitamin A total dari karoten sayur dan buah boleh jauh di atas AKG.")
         st.subheader("Daftar belanja")
         shop = M.shopping_list(menu)   # one row per food for the whole day
         st.dataframe(pd.DataFrame({"Bahan": shop["nama_bahan"], "Beli (g)": shop["gram_beli"].map("{:.0f}".format),

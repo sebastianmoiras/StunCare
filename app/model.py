@@ -223,6 +223,19 @@ class DayProblem:
                          "UL": UPPER_LIMITS[self.age][ul_key] if ul_key else np.nan})
         return pd.DataFrame(rows)
 
+    def upper_limits(self, F, G):
+        """Intake (food + oil) vs every upper limit used by the model: UL per nutrient (vitamin A as retinol,
+        sodium as CDRR) and the energy cap. Same limits as the constraints, only for display."""
+        intake = self.evaluate_plan(F[None], G[None])["intake"][0]
+        rows = [{"zat_gizi": c, "total": intake[MODEL_NUTS.index(c)] + OIL_DAILY.get(c, 0.0),
+                 "batas": UPPER_LIMITS[self.age][UL_BY_COL[c]]} for c in UL_NUTS]
+        if ENERGY_MAX_PCT:
+            rows.insert(0, {"zat_gizi": "energi_kkal", "total": intake[0] + OIL_DAILY.get("energi_kkal", 0.0),
+                            "batas": ENERGY_MAX_PCT / 100 * akg(self.age, "energi_kkal")})
+        t = pd.DataFrame(rows)
+        t["pct_batas"] = 100 * t["total"] / t["batas"]
+        return t
+
 
 # ---------------------------------------------------------------- #5.3 MILP
 def pair_animals(parts, prob):
