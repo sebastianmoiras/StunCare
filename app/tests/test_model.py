@@ -31,12 +31,6 @@ def test_must_and_avoid():
     assert r["ok"] and must in codes and "GR074" not in codes
 
 
-def test_week_no_repeat_from_yesterday():
-    wk = M.week_plan("1-3", days=3, differ=("lauk_hewani",), window=1)
-    animal = [set(w["prob"].data.loc[w["F"]].query("posisi == 'lauk_hewani'")["kode"]) for w in wk]
-    assert not (animal[0] & animal[1]) and not (animal[1] & animal[2])
-
-
 def test_ga_runs_with_tuned_params():
     r = M.solve_day("1-3", "ga", seed=0, max_evals=20_000)
     assert r["ok"]                                  # a GA menu, or the labelled MILP fallback
@@ -70,17 +64,6 @@ def test_streamlit_app_runs():
     assert not at.exception
     assert 1 <= len(at.selectbox[-1].options) <= M.MAX_MENUS   # menu chooser below the overview table
     assert any("jenis lauk, sayur, dan buah" in i.value for i in at.info)
-
-
-def test_streamlit_week_mode():
-    from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(str(APP / "streamlit_app.py"), default_timeout=180)
-    at.run()
-    at.radio[0].set_value("7 hari").run()
-    at.number_input[0].set_value(25_000).run()
-    at.button[0].click().run()
-    assert not at.exception
-    assert len(at.tabs) == 7
 
 
 # ---------------------------------------------------------------- budget

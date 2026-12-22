@@ -7,7 +7,7 @@ Jalankan dari root repo:   streamlit run app/streamlit_app.py
 """
 
 # File layout: imports and labels -> sidebar (inputs) -> header + model explanation -> compute the menus
-# (cached) -> show_menu() for one menu (menu table, nutrient chart, shopping list) -> 1-day overview or 7-day plan.
+# (cached) -> show_menu() for one menu (menu table, nutrient chart, shopping list) -> overview of the menus.
 # The model itself is in app/model.py; this file is only the user interface.
 
 from __future__ import annotations
@@ -68,11 +68,6 @@ def run_alternatives(age, n, differ, algo, avoid, must, seed, once, budget):
     return M.alternatives(age, n, differ, algo, set(avoid), list(must), seed, once, budget)
 
 
-@st.cache_data(show_spinner=False)
-def run_week(age, differ, window, algo, avoid, must, seed, once, budget):
-    return M.week_plan(age, 7, differ, window, algo, set(avoid), list(must), seed, once, budget)
-
-
 # ------------------------------------------------------------------ inputs (left sidebar)
 # order = what a parent fills in: age, budget, plan type, button. Food preferences, variety rules and the
 # method (a research setting) are folded away below the button.
@@ -83,15 +78,11 @@ with st.sidebar:
     # budget per day incl. cooking oil; required (no budget -> the button stays off)
     budget = st.number_input("Anggaran per hari (Rp, bahan + minyak goreng)", min_value=1_000, max_value=200_000,
                              value=None, step=1_000, placeholder="contoh: 20000")
-    # 1 day with alternatives, or a 7-day plan
-    mode = st.radio("Jenis rencana", ["1 hari: menu alternatif sesuai anggaran", "7 hari"], index=0)
-    n_menus = M.MAX_MENUS
-    if mode.startswith("1"):
-        # upper limit only: menus stop earlier when the budget cannot buy a menu with a new food
-        n_menus = st.number_input("Jumlah menu maksimal", 1, 50, M.MAX_MENUS, step=1,
-                                  help="Menu ditambah selama masih ada bahan baru yang muat dalam anggaran, "
-                                       "sampai batas ini. Satu menu butuh sekitar 6 detik.")
-        st.caption(f"Perkiraan waktu hitung: sekitar {max(1, round(n_menus * 6 / 60))} menit.")
+    # upper limit only: menus stop earlier when the budget cannot buy a menu with a new food
+    n_menus = st.number_input("Jumlah menu maksimal", 1, 50, M.MAX_MENUS, step=1,
+                              help="Menu ditambah selama masih ada bahan baru yang muat dalam anggaran, "
+                                   "sampai batas ini. Satu menu butuh sekitar 6 detik.")
+    st.caption(f"Perkiraan waktu hitung: sekitar {max(1, round(n_menus * 6 / 60))} menit.")
     go = st.button("Buat menu", type="primary", use_container_width=True,
                    disabled=budget is None)   # True only in the run where it was clicked
     if budget is None:
@@ -109,17 +100,11 @@ with st.sidebar:
                                format_func=food_label, placeholder="Pilih bahan…")
 
     with st.expander("Aturan variasi"):
-        window = 1
-        if mode.startswith("1"):
-            differ = st.multiselect("Antar menu alternatif, bagian ini sebisa mungkin berbeda", parts,
-                                    list(M.DIFFER_DEFAULT), format_func=M.PART_LABEL.get, placeholder="Pilih bagian…",
-                                    help="Menu berikutnya memakai sesedikit mungkin bahan bagian ini yang sudah "
-                                         "muncul, lalu yang termurah, dan tetap dalam anggaran. Makanan pokok boleh "
-                                         "sama.")
-        else:
-            differ = st.multiselect("Antarhari, bagian ini sebisa mungkin tidak diulang", parts,
-                                    list(M.DIFFER_DEFAULT), format_func=M.PART_LABEL.get, placeholder="Pilih bagian…")
-            window = 6   # every earlier day of the week, so a bigger budget gives a more varied week
+        differ = st.multiselect("Antar menu alternatif, bagian ini sebisa mungkin berbeda", parts,
+                                list(M.DIFFER_DEFAULT), format_func=M.PART_LABEL.get, placeholder="Pilih bagian…",
+                                help="Menu berikutnya memakai sesedikit mungkin bahan bagian ini yang sudah "
+                                     "muncul, lalu yang termurah, dan tetap dalam anggaran. Makanan pokok boleh "
+                                     "sama.")
         # parts that never repeat within a day (experiment rule); the user may add more (e.g. pokok)
         fixed = ", ".join(M.PART_LABEL.get(p, p) for p in M.NO_REPEAT_POSITIONS)
         once = st.multiselect("Dalam 1 hari, bahan bagian ini juga tidak boleh diulang",
@@ -193,10 +178,8 @@ dihitung terlebih dahulu dengan MILP.
 - Anggaran tidak dihabiskan sebagai tujuan karena asupan di atas AKG tidak menambah manfaat dan dapat menghasilkan
   porsi yang tidak wajar.
 
-**Fitur tambahan di luar eksperimen.** Fitur bahan wajib dan bahan yang dihindari, menu alternatif, larangan
-mengulang bahan dalam satu hari, serta rencana 7 hari menggunakan model 1 hari yang sama dengan batasan tambahan.
-Rencana 7 hari disusun per hari. Setiap hari dibuat agar sesedikit mungkin mengulang bahan dari hari-hari
-sebelumnya, kemudian dipilih yang termurah, sehingga rencana ini bukan satu solusi optimum untuk seluruh minggu.
+**Fitur tambahan di luar eksperimen.** Fitur bahan wajib dan bahan yang dihindari, menu alternatif, dan larangan
+mengulang bahan dalam satu hari menggunakan model 1 hari yang sama dengan batasan tambahan.
 
 **Pembanding biaya.** Angka berikut hanya sebagai konteks, bukan validasi.
 - Garis kemiskinan makanan BPS Maret 2026 sebesar Rp499.886 per kapita per bulan (sekitar Rp16.663 per hari).
@@ -230,19 +213,15 @@ if must and algo != "milp":
 
 # ------------------------------------------------------------------ compute
 # nothing to show until the button is pressed once; the last result is kept in session_state so the page
-# can be redrawn (e.g. switching tabs) without recomputing
+# can be redrawn (e.g. choosing another menu) without recomputing
 if not go and "result" not in st.session_state:
     st.stop()
 if go:
     with st.spinner("Menghitung menu…"):
-        if mode.startswith("1"):
-            res = run_alternatives(age, int(n_menus), tuple(differ), algo, tuple(sorted(avoid)), tuple(sorted(must)),
-                                   int(seed), tuple(once), int(budget))
-        else:
-            res = run_week(age, tuple(differ), window, algo, tuple(sorted(avoid)), tuple(sorted(must)), int(seed),
-                           tuple(once), int(budget))
-    st.session_state["result"] = (mode, age, algo, res, budget)
-mode, age, algo, res, budget = st.session_state["result"]   # the last computed result
+        res = run_alternatives(age, int(n_menus), tuple(differ), algo, tuple(sorted(avoid)), tuple(sorted(must)),
+                               int(seed), tuple(once), int(budget))
+    st.session_state["result"] = (age, algo, res, budget, int(n_menus))
+age, algo, res, budget, n_menus = st.session_state["result"]   # the last computed result
 
 
 # ------------------------------------------------------------------ one menu
@@ -336,7 +315,7 @@ def show_menu(r, key):
 
 
 # ------------------------------------------------------------------ results
-# alternatives/week_plan stop at the first menu that cannot be made; show its message, then the menus that worked
+# alternatives() stops at the first menu that cannot be made; show its message, then the menus that worked
 ok = [r for r in res if r["ok"]]
 failed = [r for r in res if not r["ok"]]
 min_cost = next((r["min_cost"] for r in res if "min_cost" in r), None)   # cheapest menu meeting AKG (incl. oil)
@@ -348,7 +327,7 @@ if min_cost is not None:                 # budget summary above the menus
     else:
         st.success(f"Anggaran {rp(budget)} mencukupi. Biaya menu termurah yang memenuhi AKG adalah {rp(min_cost)}, "
                    "sedangkan menu lainnya merupakan variasi yang masih berada dalam anggaran.")
-if mode.startswith("1") and ok:                    # what the budget buys: variety over all menus
+if ok:                                             # what the budget buys: variety over all menus
     v = M.variety(ok)
     capped = len(ok) == n_menus and not failed
     st.info(f"Dengan anggaran {rp(budget)} tersedia {len(ok)} menu dengan {v['bahan']} jenis lauk, sayur, dan buah "
@@ -365,30 +344,17 @@ for r in failed:
 if not ok:
     st.stop()
 
-# 1 day: one tab per alternative menu; 7 days: overview table + one tab per day
-if mode.startswith("1"):
-    # budget enough: cheapest first. Budget short: best nutrition first (highest lowest-%AKG), then cheapest
-    ok = sorted(ok, key=lambda r: (-round(r["min_pct"], 1) if r["short"] else 0, r["cost"]))
-    costs = [r["cost"] + M.OIL["rupiah_per_hari"] for r in ok]   # Rp per day incl. oil
-    st.subheader("Pilihan menu")
-    overview = pd.DataFrame({
-        "Menu": [f"Menu {i + 1}" for i in range(len(ok))],
-        "Biaya per hari": [rp(c) for c in costs],
-    })
-    if any(r["short"] for r in ok):                 # budget short: the nutrition level is what differs
-        overview["Pemenuhan gizi terendah"] = [f"{r['min_pct']:.0f} % AKG" for r in ok]
-    st.dataframe(overview, hide_index=True, use_container_width=True)
-    pick = st.selectbox("Lihat detail", range(len(ok)), format_func=lambda i: f"Menu {i + 1} · {rp(costs[i])}")
-    show_menu(ok[pick], f"menu{pick + 1}")
-else:
-    costs = [r["cost"] + M.OIL["rupiah_per_hari"] for r in ok]   # Rp per day incl. oil
-    st.subheader(f"Rencana {len(ok)} hari · total {rp(sum(costs))}")
-    st.caption("Setiap hari disusun agar sesedikit mungkin mengulang lauk, sayur, dan buah dari hari-hari "
-               "sebelumnya, kemudian dipilih yang termurah dalam anggaran. Rencana ini disusun per hari, bukan "
-               "satu optimum untuk seluruh minggu.")
-    overview = pd.DataFrame({"Hari": [f"Hari {d + 1}" for d in range(len(ok))], "Biaya": [rp(c) for c in costs]})
-    st.dataframe(overview, hide_index=True, use_container_width=True)
-    tabs = st.tabs([f"Hari {d + 1}" for d in range(len(ok))])
-    for d, (tab, r) in enumerate(zip(tabs, ok)):
-        with tab:
-            show_menu(r, f"hari{d + 1}")
+# overview table of the menus + the detail of one menu
+# budget enough: cheapest first. Budget short: best nutrition first (highest lowest-%AKG), then cheapest
+ok = sorted(ok, key=lambda r: (-round(r["min_pct"], 1) if r["short"] else 0, r["cost"]))
+costs = [r["cost"] + M.OIL["rupiah_per_hari"] for r in ok]   # Rp per day incl. oil
+st.subheader("Pilihan menu")
+overview = pd.DataFrame({
+    "Menu": [f"Menu {i + 1}" for i in range(len(ok))],
+    "Biaya per hari": [rp(c) for c in costs],
+})
+if any(r["short"] for r in ok):                 # budget short: the nutrition level is what differs
+    overview["Pemenuhan gizi terendah"] = [f"{r['min_pct']:.0f} % AKG" for r in ok]
+st.dataframe(overview, hide_index=True, use_container_width=True)
+pick = st.selectbox("Lihat detail", range(len(ok)), format_func=lambda i: f"Menu {i + 1} · {rp(costs[i])}")
+show_menu(ok[pick], f"menu{pick + 1}")

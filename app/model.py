@@ -18,7 +18,7 @@ tests/test_model.py checks that the MILP optimum is the same as in the notebook.
 #   2. #5.2 DayProblem  : one day's menu problem (decode genes -> menu, evaluate cost + violation)
 #   3. #5.3 solve_milp  : exact optimum (MILP)
 #   4. #5.4 PSO, GA, BPSO
-#   5. app layer        : one menu, alternative menus, 7-day plan, egg pieces, shopping list
+#   5. app layer        : one menu, alternative menus, egg pieces, shopping list
 # Detailed line-by-line explanations of sections 2-4 are in the notebook cells with the same numbers.
 
 from __future__ import annotations
@@ -673,26 +673,6 @@ def alternatives(age, n=MAX_MENUS, differ=DIFFER_DEFAULT, algo="milp", avoid=(),
         menus.append(_codes(r))
         if algo != "milp":
             banned |= _codes(r, differ or None) - set(must)   # metaheuristics: ban them for later menus
-    return out
-
-
-def week_plan(age, days=7, differ=DIFFER_DEFAULT, window=1, algo="milp", avoid=(), must=(), seed=0, once=(),
-              budget=None):
-    """Day by day: day d uses as few foods of the `differ` parts of the last `window` days as possible (MILP; banned
-    for metaheuristics), within the budget. Each day is solved alone; this is not one optimum over the week."""
-    out, recent = [], []                            # recent = foods used in the last `window` days
-    for d in range(days):
-        prev = set().union(*recent) if recent else set()
-        banned = set(avoid) | (prev if algo != "milp" else set())
-        r = solve_day(age, algo, avoid=banned, must=must, seed=seed + d, once=once, budget=budget,
-                      prefer_new=prev - set(must))
-        if not r["ok"]:
-            r["message"] = f"Hari {d + 1}: {r['message']}"
-            out.append(r)
-            break
-        out.append(r)
-        # remember today's foods of the `differ` parts, keep only the last `window` days
-        recent = (recent + [_codes(r, differ) - set(must)])[-window:] if window else []
     return out
 
 
