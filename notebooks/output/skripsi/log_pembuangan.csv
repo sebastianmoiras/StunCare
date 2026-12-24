@@ -585,13 +585,13 @@ NP010,Tempoya,#2.1.1 bahan mentah (kode R),1a,Kode olahan (huruf ke-2 kode TKPI 
 NP011,Terasi,#2.1.1 bahan mentah (kode R),1a,Kode olahan (huruf ke-2 kode TKPI bukan R)
 NP012,Terasi dobo,#2.1.1 bahan mentah (kode R),1a,Kode olahan (huruf ke-2 kode TKPI bukan R)
 NP013,Terasi merah,#2.1.1 bahan mentah (kode R),1a,Kode olahan (huruf ke-2 kode TKPI bukan R)
-AR011,Beras parboiled,#2.1.1 olahan berkode R,1b,"Kode R tapi beras parboiled = gabah direndam, dikukus, dan dikeringkan sebelum digiling (olahan), keputusan 17 Des"
+AR011,Beras parboiled,#2.1.1 olahan berkode R,1b,"Kode R tapi beras parboiled = gabah direndam, dikukus, dan dikeringkan sebelum digiling (olahan)"
 BR018,"Sagu aren, kering",#2.1.1 olahan berkode R,1b,"Kode R tapi berupa pati/produk sagu (olahan), bukan bahan segar"
 BR019,"Sagu aren, segar",#2.1.1 olahan berkode R,1b,"Kode R tapi berupa pati/produk sagu (olahan), bukan bahan segar"
 BR020,Sagu kasbi segar,#2.1.1 olahan berkode R,1b,"Kode R tapi berupa pati/produk sagu (olahan), bukan bahan segar"
 BR021,Sagu lempeng,#2.1.1 olahan berkode R,1b,"Kode R tapi berupa pati/produk sagu (olahan), bukan bahan segar"
 BR022,"Sagu singkong, kering",#2.1.1 olahan berkode R,1b,"Kode R tapi berupa pati/produk sagu (olahan), bukan bahan segar"
-CR030,Kacang tanah sangan,#2.1.1 olahan berkode R,1b,"Kode R tapi kacang tanah sangan = disangrai (olahan), keputusan 15 Des"
+CR030,Kacang tanah sangan,#2.1.1 olahan berkode R,1b,Kode R tapi kacang tanah sangan = disangrai (olahan)
 DR160,"Tomat, air (sari), segar",#2.1.1 olahan berkode R,1b,Kode R tapi berupa sari/jus tomat (olahan)
 GR081,Rusip,#2.1.1 olahan berkode R,1b,Kode R tapi produk fermentasi ikan (olahan)
 JR001,"Kepala susu - krim, segar",#2.1.2 kelompok di luar PGS,2,Kelompok di luar menu PGS: susu
@@ -638,39 +638,39 @@ NR022,"Kunyit, segar",#2.1.2 kelompok di luar PGS,2,Kelompok di luar menu PGS: b
 NR023,"Merica, kering",#2.1.2 kelompok di luar PGS,2,Kelompok di luar menu PGS: bumbu
 NR024,"Pala, biji, kering",#2.1.2 kelompok di luar PGS,2,Kelompok di luar menu PGS: bumbu
 QR001,"Kelapa muda, air, segar",#2.1.2 kelompok di luar PGS,2,Kelompok di luar menu PGS: minuman
-BR007,"Gadeng/Gadung, kering",#2.1.3 keamanan/etika,3,"Beracun: gadung, dioskorin/sianida [rujukan perlu dilengkapi]"
-BR008,"Gadung, ubi, segar",#2.1.3 keamanan/etika,3,"Beracun: gadung, dioskorin/sianida [rujukan perlu dilengkapi]"
-CR004,"Kacang beracun, segar",#2.1.3 keamanan/etika,3,Beracun bila tidak diolah khusus (nama TKPI) [rujukan perlu dilengkapi]
-DR034,"Daun kasbi/singkong karet, segar",#2.1.3 keamanan/etika,3,"Beracun: singkong karet, sianida tinggi [rujukan perlu dilengkapi]"
-DR063,"Daun pangi,segar",#2.1.3 keamanan/etika,3,Beracun: sianida bila tidak diolah khusus [rujukan perlu dilengkapi]
-DR093,"Jengkol, segar",#2.1.3 keamanan/etika,3,"Beracun: asam jengkolat, risiko gagal ginjal akut pada anak [Alatas (1994) Paediatrica Indonesiana 34(5-6)]"
-DR095,"Kabau, segar",#2.1.3 keamanan/etika,3,"Beracun: kabau satu genus dengan jengkol (Archidendron), prinsip kehati-hatian [rujukan perlu dilengkapi]"
-DR137,"Putri malu, segar",#2.1.3 keamanan/etika,3,Bukan bahan pangan yang lazim dimakan; mengandung mimosin [Ahmad dkk. (2012) Pharmacogn Rev 6(12):115-124]
-FR006,"Ayam, dideh/darah, segar",#2.1.3 keamanan/etika,3,Tidak halal: darah [UU No. 33 Tahun 2014 tentang Jaminan Produk Halal]
-FR008,"Babi, daging, gemuk,segar",#2.1.3 keamanan/etika,3,Tidak halal: babi [UU No. 33 Tahun 2014 tentang Jaminan Produk Halal]
-FR009,"Babi, daging, kurus, segar",#2.1.3 keamanan/etika,3,Tidak halal: babi [UU No. 33 Tahun 2014 tentang Jaminan Produk Halal]
-FR010,"Babi, ginjal, segar",#2.1.3 keamanan/etika,3,Tidak halal: babi [UU No. 33 Tahun 2014 tentang Jaminan Produk Halal]
-FR011,"Babi, hati, segar",#2.1.3 keamanan/etika,3,Tidak halal: babi [UU No. 33 Tahun 2014 tentang Jaminan Produk Halal]
-FR015,"Burung, sarang, segar",#2.1.3 keamanan/etika,3,"Tidak lazim sebagai pangan harian balita: sarang burung walet, produk tonik/mewah; harga Rp1.872.000/100 g, ± 80 kali bahan termahal berikutnya (kepiting Rp23.333) [Keputusan peneliti (16-12-2026)]"
-FR018,"Domba, ginjal, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: ginjal [Krebs et al. (2011); Bassouni et al. (2022); WHO (2023)]
-FR023,"Sapi, babat, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: babat [Krebs et al. (2011); Bassouni et al. (2022); WHO (2023)]
-FR027,"Sapi, daleman, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: daleman [Krebs et al. (2011); Bassouni et al. (2022); WHO (2023)]
-FR028,"Sapi, dideh/darah",#2.1.3 keamanan/etika,3,Tidak halal: darah [UU No. 33 Tahun 2014 tentang Jaminan Produk Halal]
-FR029,"Sapi, ginjal, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: ginjal [Krebs et al. (2011); Bassouni et al. (2022); WHO (2023)]
-FR030,"Sapi, keleponan, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: keleponan [Krebs et al. (2011); Bassouni et al. (2022); WHO (2023)]
-FR032,"Sapi, otak, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: otak [Krebs et al. (2011); Bassouni et al. (2022); WHO (2023)]
-FR033,"Sapi, usus, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: usus [Krebs et al. (2011); Bassouni et al. (2022); WHO (2023)]
-GR021,"Ikan cakalang, jantung, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: jantung ikan [Krebs et al. (2011); Bassouni et al. (2022); WHO (2023)]
-GR022,"Ikan cakalang, perut, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: perut ikan [Krebs et al. (2011); Bassouni et al. (2022); WHO (2023)]
-GR037,"Ikan kima, segar",#2.1.3 keamanan/etika,3,Satwa dilindungi: kima [Permen LHK No. P.106/MENLHK/SETJEN/KUM.1/12/2018]
-GR075,"Kodok, segar",#2.1.3 keamanan/etika,3,Tidak halal: kodok (Mazhab Syafi'i/jumhur) [Fatwa MUI tentang Memakan dan Membudidayakan Kodok (12 Nov 1984)]
-GR076,"Kura-kura, segar",#2.1.3 keamanan/etika,3,Satwa dilindungi: kura-kura [Permen LHK No. P.106/MENLHK/SETJEN/KUM.1/12/2018]
-HR003,"Telur ayam ras, bagian kuning, segar",#2.1.3 keamanan/etika,3,"Bagian telur: tidak dijual terpisah, dipakai telur utuh [-]"
-HR004,"Telur ayam ras, bagian putih, segar",#2.1.3 keamanan/etika,3,"Bagian telur: tidak dijual terpisah, dipakai telur utuh [-]"
-HR006,"Telur bebek, bagian kuning, segar",#2.1.3 keamanan/etika,3,"Bagian telur: tidak dijual terpisah, dipakai telur utuh [-]"
-HR007,"Telur bebek, bagian putih, segar",#2.1.3 keamanan/etika,3,"Bagian telur: tidak dijual terpisah, dipakai telur utuh [-]"
-HR009,"Telur burung maleo, segar",#2.1.3 keamanan/etika,3,Satwa dilindungi: maleo [Permen LHK No. P.106/MENLHK/SETJEN/KUM.1/12/2018]
-HR010,"Telur penyu, segar",#2.1.3 keamanan/etika,3,Satwa dilindungi: penyu [Permen LHK No. P.106/MENLHK/SETJEN/KUM.1/12/2018]
+BR007,"Gadeng/Gadung, kering",#2.1.3 keamanan/etika,3,"Beracun: gadung, dioskorin/sianida"
+BR008,"Gadung, ubi, segar",#2.1.3 keamanan/etika,3,"Beracun: gadung, dioskorin/sianida"
+CR004,"Kacang beracun, segar",#2.1.3 keamanan/etika,3,Beracun bila tidak diolah khusus (nama TKPI)
+DR034,"Daun kasbi/singkong karet, segar",#2.1.3 keamanan/etika,3,"Beracun: singkong karet, sianida tinggi"
+DR063,"Daun pangi,segar",#2.1.3 keamanan/etika,3,Beracun: sianida bila tidak diolah khusus
+DR093,"Jengkol, segar",#2.1.3 keamanan/etika,3,"Beracun: asam jengkolat, risiko gagal ginjal akut pada anak"
+DR095,"Kabau, segar",#2.1.3 keamanan/etika,3,"Beracun: kabau satu genus dengan jengkol (Archidendron), prinsip kehati-hatian"
+DR137,"Putri malu, segar",#2.1.3 keamanan/etika,3,Bukan bahan pangan yang lazim dimakan; mengandung mimosin
+FR006,"Ayam, dideh/darah, segar",#2.1.3 keamanan/etika,3,Tidak halal: darah
+FR008,"Babi, daging, gemuk,segar",#2.1.3 keamanan/etika,3,Tidak halal: babi
+FR009,"Babi, daging, kurus, segar",#2.1.3 keamanan/etika,3,Tidak halal: babi
+FR010,"Babi, ginjal, segar",#2.1.3 keamanan/etika,3,Tidak halal: babi
+FR011,"Babi, hati, segar",#2.1.3 keamanan/etika,3,Tidak halal: babi
+FR015,"Burung, sarang, segar",#2.1.3 keamanan/etika,3,Tidak lazim sebagai pangan harian balita: sarang burung walet
+FR018,"Domba, ginjal, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: ginjal
+FR023,"Sapi, babat, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: babat
+FR027,"Sapi, daleman, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: daleman
+FR028,"Sapi, dideh/darah",#2.1.3 keamanan/etika,3,Tidak halal: darah
+FR029,"Sapi, ginjal, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: ginjal
+FR030,"Sapi, keleponan, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: keleponan
+FR032,"Sapi, otak, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: otak
+FR033,"Sapi, usus, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: usus
+GR021,"Ikan cakalang, jantung, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: jantung ikan
+GR022,"Ikan cakalang, perut, segar",#2.1.3 keamanan/etika,3,Jeroan selain hati: perut ikan
+GR037,"Ikan kima, segar",#2.1.3 keamanan/etika,3,Satwa dilindungi: kima
+GR075,"Kodok, segar",#2.1.3 keamanan/etika,3,Tidak halal: kodok (Mazhab Syafi'i/jumhur)
+GR076,"Kura-kura, segar",#2.1.3 keamanan/etika,3,Satwa dilindungi: kura-kura
+HR003,"Telur ayam ras, bagian kuning, segar",#2.1.3 keamanan/etika,3,"Bagian telur: tidak dijual terpisah, dipakai telur utuh"
+HR004,"Telur ayam ras, bagian putih, segar",#2.1.3 keamanan/etika,3,"Bagian telur: tidak dijual terpisah, dipakai telur utuh"
+HR006,"Telur bebek, bagian kuning, segar",#2.1.3 keamanan/etika,3,"Bagian telur: tidak dijual terpisah, dipakai telur utuh"
+HR007,"Telur bebek, bagian putih, segar",#2.1.3 keamanan/etika,3,"Bagian telur: tidak dijual terpisah, dipakai telur utuh"
+HR009,"Telur burung maleo, segar",#2.1.3 keamanan/etika,3,Satwa dilindungi: maleo
+HR010,"Telur penyu, segar",#2.1.3 keamanan/etika,3,Satwa dilindungi: penyu
 AR002,"Beras giling var pelita, mentah",#2.1.4 satu wakil per varietas,V,"Duplikat varietas, diwakili AR001 Beras giling, mentah"
 AR003,"Beras giling var rojolele, mentah",#2.1.4 satu wakil per varietas,V,"Duplikat varietas, diwakili AR001 Beras giling, mentah"
 AR017,"Jagung pipil var. harapan, kering",#2.1.4 satu wakil per varietas,V,"Duplikat varietas, diwakili AR016 Jagung kuning pipil, kering, mentah"
