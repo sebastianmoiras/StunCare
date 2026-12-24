@@ -5,7 +5,7 @@ pencegahan stunting. Menu disusun dengan biaya bahan serendah mungkin, memenuhi 
 Permenkes 28/2019, tidak melampaui batas atas asupan (UL), dan mengikuti pola tiga kali makan utama serta dua kali
 selingan buah. Repositori ini merupakan bagian dari skripsi program Data Science.
 
-Aplikasi ini merupakan *proof of concept* dan belum divalidasi oleh ahli gizi.
+Aplikasi ini merupakan proof of concept dan belum divalidasi oleh ahli gizi.
 
 ## Isi repositori
 
@@ -37,9 +37,9 @@ python -m pytest app/tests
 
 ## Metode
 
-Model utama adalah *Mixed Integer Linear Programming* (MILP) dengan solver HiGHS, yang menghasilkan solusi optimal
-terbukti dan digunakan sebagai acuan. Sebagai pembanding, digunakan tiga metaheuristik, yaitu *Genetic Algorithm*
-(GA), *Binary Particle Swarm Optimization* (BPSO), dan *Particle Swarm Optimization* (PSO). Rincian batasan, data,
+Model utama adalah Mixed Integer Linear Programming (MILP) dengan solver HiGHS, yang menghasilkan solusi optimal
+terbukti dan digunakan sebagai acuan. Sebagai pembanding, digunakan tiga metaheuristik, yaitu Genetic Algorithm
+(GA), Binary Particle Swarm Optimization (BPSO), dan Particle Swarm Optimization (PSO). Rincian batasan, data,
 dan keterbatasan model dijelaskan pada notebook dan pada bagian "Tentang model" di aplikasi.
 
 ## Sumber data

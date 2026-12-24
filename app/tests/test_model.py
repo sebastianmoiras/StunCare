@@ -1,4 +1,4 @@
-"""The app model must give the same optimum as the thesis notebook (#5.3), and the app must run."""
+"""Tes model dan aplikasi. Hasil MILP di aplikasi harus sama dengan notebook (#5.3)."""
 import sys
 from pathlib import Path
 
@@ -6,7 +6,7 @@ import pytest
 
 APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP))
-import model as M  # noqa: E402
+import model as M
 
 
 @pytest.mark.parametrize("age", M.AGES)
@@ -33,11 +33,11 @@ def test_must_and_avoid():
 
 def test_ga_runs_with_tuned_params():
     r = M.solve_day("1-3", "ga", seed=0, max_evals=20_000)
-    assert r["ok"]                                  # a GA menu, or the labelled MILP fallback
+    assert r["ok"]
 
 
 def test_failed_metaheuristic_falls_back_to_milp():
-    # 200 evaluations: GA cannot find a feasible menu -> MILP menu, labelled, never blamed on the user's input
+    # 200 evaluasi terlalu sedikit untuk GA, jadi harus diganti menu MILP
     r = M.solve_day("1-3", "ga", seed=0, max_evals=200)
     assert r["ok"] and r["fallback"] == "ga" and r["optimal"]
     assert abs(r["cost"] - M.CFG["MILP_COST"]["1-3"]) < 0.01
@@ -45,11 +45,11 @@ def test_failed_metaheuristic_falls_back_to_milp():
 
 
 def test_proven_infeasible_names_the_problem_nutrient():
-    # keep only the 6 lowest-fibre foods per part (all animal foods kept): MILP proves fibre cannot reach AKG
     F = M.FOODS
+    # sisakan 6 bahan rendah serat per posisi supaya AKG serat tidak mungkin terpenuhi
     keep = (set(F.sort_values("serat_g").groupby("posisi").head(6)["kode"])
             | set(F.query("posisi == 'lauk_hewani'")["kode"]))
-    for algo in ("milp", "ga"):                     # same proven message whatever the method
+    for algo in ("milp", "ga"):
         r = M.solve_day("1-3", algo, avoid=set(F["kode"]) - keep, max_evals=2_000)
         assert not r["ok"] and r["proven"] and "serat" in r["message"] and "dibuktikan MILP" in r["message"]
 
@@ -58,15 +58,15 @@ def test_streamlit_app_runs():
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(APP / "streamlit_app.py"), default_timeout=120)
     at.run()
-    assert at.button[0].disabled                    # no budget -> the button is off
+    # tombol mati kalau anggaran belum diisi
+    assert at.button[0].disabled
     at.number_input[0].set_value(20_000).run()
     at.button[0].click().run()
     assert not at.exception
-    assert 1 <= len(at.selectbox[-1].options) <= M.MAX_MENUS   # menu chooser below the overview table
+    assert 1 <= len(at.selectbox[-1].options) <= M.MAX_MENUS
     assert any("jenis lauk, sayur, dan buah" in i.value for i in at.info)
 
 
-# ---------------------------------------------------------------- budget
 OIL_RP = M.OIL["rupiah_per_hari"]
 
 
@@ -76,7 +76,8 @@ def test_budget_below_minimum_gives_best_menu_within_budget():
     assert r["cost"] + OIL_RP <= 16_000 + 1e-6
     assert 0 < r["min_pct"] < 100 and r["min_cost"] > 15_000
     nut = r["prob"].nutrients(r["F"], r["G"])
-    assert nut["total"].le(nut["UL"].fillna(float("inf")) + 1e-6).all()   # UL still respected
+    # batas atas tetap tidak boleh dilewati
+    assert nut["total"].le(nut["UL"].fillna(float("inf")) + 1e-6).all()
 
 
 def test_budget_too_small_for_minimum_portions():
@@ -85,7 +86,7 @@ def test_budget_too_small_for_minimum_portions():
 
 
 def test_bigger_budget_gives_more_menus_all_within_budget():
-    # tight = just above the cheapest AKG menu (food + oil), derived from the model so a price update cannot break it
+    # anggaran pas dengan menu termurah
     tight_budget = M.CFG["MILP_COST"]["1-3"] + OIL_RP + 1
     tight = M.alternatives("1-3", 3, budget=tight_budget)
     loose = M.alternatives("1-3", 3, budget=20_000)
@@ -95,7 +96,7 @@ def test_bigger_budget_gives_more_menus_all_within_budget():
         if a["ok"]:
             assert not a["short"] and a["cost"] + OIL_RP <= (tight_budget if a in tight else 20_000) + 1e-6
     codes = [frozenset(M._codes(a)) for a in loose]
-    assert len(set(codes)) == 3                     # three different menus
+    assert len(set(codes)) == 3
 
 
 def test_no_budget_is_notebook_model():
@@ -114,7 +115,6 @@ def test_streamlit_app_with_small_budget():
 
 
 def test_budget_buys_variety():
-    # more budget -> more distinct foods over the menus; stops when no new food fits
     tight_budget = M.CFG["MILP_COST"]["1-3"] + OIL_RP + 1
     tight = M.alternatives("1-3", budget=tight_budget)
     loose = M.alternatives("1-3", budget=20_000)
@@ -122,16 +122,15 @@ def test_budget_buys_variety():
     v_loose = M.variety([a for a in loose if a["ok"]])
     assert v_tight["bahan"] < v_loose["bahan"]
     assert len([a for a in loose if a["ok"]]) <= M.MAX_MENUS
-    assert tight[-1].get("no_new") or not tight[-1]["ok"]   # tight budget: stops early with a reason
+    assert tight[-1].get("no_new") or not tight[-1]["ok"]
 
 
 @pytest.mark.parametrize("algo", ["ga", "bpso", "pso"])
 def test_budget_below_minimum_metaheuristics(algo):
-    # budget below the cheapest AKG menu -> every method gives a menu within the budget, flagged short,
-    # with the lowest % AKG reported (a metaheuristic that finds nothing falls back to the labelled MILP menu)
     r = M.solve_day("1-3", algo, budget=16_000, max_evals=20_000)
     assert r["ok"] and r["short"] and 0 < r["min_pct"] < 100
     assert r["cost"] + OIL_RP <= 16_000 + 1e-6
     assert r.get("fallback") in (None, algo)
+    # hasil metaheuristik tidak mungkin lebih baik dari MILP
     milp = M.solve_day("1-3", budget=16_000)
-    assert r["min_pct"] <= milp["min_pct"] + 1e-6   # MILP is the exact optimum of the same objective
+    assert r["min_pct"] <= milp["min_pct"] + 1e-6

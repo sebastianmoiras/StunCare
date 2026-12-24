@@ -1,5 +1,5 @@
 [client]
-# hide the "Deploy" button and developer menu items for users
+# sembunyikan tombol Deploy dan menu developer
 toolbarMode = "minimal"
 
 [theme]
