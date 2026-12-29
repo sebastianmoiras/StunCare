@@ -1,5 +1,4 @@
 {
- "dibuat_dari": "notebooks/stuncare_skripsi.ipynb #8",
  "AKG": {
   "1-3": {
    "energi_kkal": 1350.0,
@@ -43,7 +42,7 @@
  "UPPER_LIMITS": {
   "1-3": {
    "retinol_mcg": 600.0,
-   "vit_c_mg": 400.0,
+   "vitamin_c_mg": 400.0,
    "kalsium_mg": 2500.0,
    "tembaga_mg": 1.0,
    "besi_mg": 40.0,
@@ -53,7 +52,7 @@
   },
   "4-6": {
    "retinol_mcg": 900.0,
-   "vit_c_mg": 650.0,
+   "vitamin_c_mg": 650.0,
    "kalsium_mg": 2500.0,
    "tembaga_mg": 3.0,
    "besi_mg": 40.0,
@@ -64,7 +63,7 @@
  },
  "UL_BY_COL": {
   "retinol_mcg": "retinol_mcg",
-  "vitamin_c_mg": "vit_c_mg",
+  "vitamin_c_mg": "vitamin_c_mg",
   "kalsium_mg": "kalsium_mg",
   "tembaga_mg": "tembaga_mg",
   "besi_mg": "besi_mg",
@@ -153,38 +152,38 @@
    "kalium_mg": 0.0,
    "tembaga_mg": 0.0,
    "seng_mg": 0.0,
+   "vitamin_a_re": 0.0,
    "thiamin_mg": 0.0,
    "riboflavin_mg": 0.0,
    "niasin_mg": 0.0,
    "vitamin_c_mg": 0.0,
-   "vitamin_a_re": 0.0,
    "retinol_mcg": 0.0
   }
  },
  "MAX_EVALS": 200000,
  "TUNED": {
-  "pso": {
-   "pop": 40,
-   "w_max": 0.941,
-   "w_min": 0.167,
-   "c1": 2.123,
-   "c2": 1.093,
-   "vmax_frac": 0.05
-  },
-  "ga": {
-   "pop": 20,
-   "pc": 0.81,
-   "pm_genes": 1.0,
-   "sigma": 0.2,
-   "tournament_k": 2,
-   "elitism": 1,
-   "crossover_kind": "uniform"
-  },
   "bpso": {
    "pop": 40,
    "c1": 2.488,
    "c2": 0.924,
    "vmax": 4.365
+  },
+  "ga": {
+   "pop": 20,
+   "pc": 0.767,
+   "pm_genes": 1.0,
+   "sigma": 0.3,
+   "tournament_k": 2,
+   "elitism": 1,
+   "crossover_kind": "uniform"
+  },
+  "pso": {
+   "pop": 20,
+   "w_max": 0.865,
+   "w_min": 0.428,
+   "c1": 1.446,
+   "c2": 1.617,
+   "vmax_frac": 0.05
   }
  },
  "MILP_COST": {
