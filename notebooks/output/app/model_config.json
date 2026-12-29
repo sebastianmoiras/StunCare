@@ -160,7 +160,7 @@
    "retinol_mcg": 0.0
   }
  },
- "MAX_EVALS": 200000,
+ "MAX_EVALS": 1000000,
  "TUNED": {
   "bpso": {
    "pop": 40,
@@ -178,12 +178,12 @@
    "crossover_kind": "uniform"
   },
   "pso": {
-   "pop": 20,
-   "w_max": 0.865,
-   "w_min": 0.428,
-   "c1": 1.446,
-   "c2": 1.617,
-   "vmax_frac": 0.05
+   "pop": 40,
+   "w_max": 0.734,
+   "w_min": 0.327,
+   "c1": 2.416,
+   "c2": 2.373,
+   "vmax_frac": 0.1
   }
  },
  "MILP_COST": {
