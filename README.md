@@ -45,5 +45,5 @@ dan keterbatasan model dijelaskan pada notebook dan pada bagian "Tentang model" 
 ## Sumber data
 
 - Tabel Komposisi Pangan Indonesia (TKPI) 2020, Kementerian Kesehatan RI.
-- Harga bahan: median harga listing Tokopedia, November–Desember 2026.
+- Harga bahan: median harga listing e-commerce (Tokopedia, Astro, Shopee, dll), November–Desember 2026.
 - AKG: Peraturan Menteri Kesehatan Nomor 28 Tahun 2019.

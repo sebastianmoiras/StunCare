@@ -162,8 +162,8 @@ Model yang dipakai sama dengan model di skripsi, yaitu mencari menu 1 hari denga
 
 Data
 
-Data berisi {len(FOODS)} bahan mentah dari TKPI 2020. Harga adalah median harga listing Tokopedia pada November-Desember
-2026, lalu dihitung ulang per gram bagian yang bisa dimakan memakai BDD dari TKPI.
+Data berisi {len(FOODS)} bahan mentah dari TKPI 2020. Harga adalah median harga listing e-commerce (Tokopedia, Astro,
+Shopee, dll) pada November-Desember 2026, lalu dihitung ulang per gram bagian yang bisa dimakan memakai BDD dari TKPI.
 
 Metode
 
