@@ -15,9 +15,9 @@ BUDGET = 20_000
 # anggaran yang pas dengan menu termurah
 TIGHT_BUDGET = M.CFG["MILP_COST"]["1-3"] + M.OIL_COST + 1
 
-# buka aplikasi, isi anggaran, lalu tekan Buat menu
+# buka halaman Buat menu, isi anggaran, lalu tekan Buat menu
 def run_app(budget):
-    at = AppTest.from_file(str(APP / "streamlit_app.py"), default_timeout=300).run()
+    at = AppTest.from_file(str(APP / "menu.py"), default_timeout=300).run()
 
     # tombolnya mati kalau anggaran belum diisi
     assert at.button[0].disabled
@@ -86,10 +86,29 @@ def test_bigger_budget_gives_more_menus():
     assert M.count_foods(tight, M.DIFFER_DEFAULT) < M.count_foods(loose, M.DIFFER_DEFAULT)
     assert all(r["cost"] + M.OIL_COST <= BUDGET + 0.01 for r in loose)
 
+def test_home_button_opens_menu_page():
+    at = AppTest.from_file(str(APP / "streamlit_app.py"), default_timeout=60).run()
+    assert not at.exception and at.title[0].value == "StunCare"
+    at.button(key="menu_atas").click().run()
+    assert not at.exception and at.title[0].value == "Buat menu"
+
+# angka di halaman Evaluasi model harus sama dengan tabel #6.1 dan #6.4 di notebook
+def test_evaluation_page_matches_notebook():
+    at = AppTest.from_file(str(APP / "evaluasi.py"), default_timeout=60).run()
+    assert not at.exception
+    angka = {m.label: m.value for m in at.metric[:4]}
+    assert angka == {"MILP (optimal)": "Rp 17.579", "GA": "+5,1 %", "BPSO": "+12,6 %", "PSO": "+95,2 %"}
+
+    at.button_group[0].set_value("4-6").run()
+    assert not at.exception
+    assert [m.value for m in at.metric[1:4]] == ["+5,8 %", "+8,5 %", "+72,6 %"]
+    hasil = {m.label: m.value for m in at.metric}
+    assert hasil["GA vs PSO"] == "GA lebih baik" and hasil["GA vs BPSO"] == "Seri"
+
 def test_streamlit_app_runs():
     at = run_app(BUDGET)
-    assert "mencukupi" in at.success[0].value
-    assert any("jenis lauk, sayur, dan buah" in i.value for i in at.info)
+    assert any("mencukupi" in m.value for m in at.markdown)
+    assert any("jenis lauk, sayur, dan buah" in m.value for m in at.markdown)
 
 def test_streamlit_app_with_small_budget():
     at = run_app(15_000)

@@ -11,11 +11,11 @@ Aplikasi ini merupakan proof of concept dan belum divalidasi oleh ahli gizi.
 
 | Folder / file | Isi |
 |---|---|
-| `app/` | Aplikasi Streamlit (`streamlit_app.py`), model optimasi (`model.py`), dan pengujian (`tests/`) |
+| `app/` | Aplikasi Streamlit (`streamlit_app.py`, halaman `home.py`, `menu.py`, dan `evaluasi.py`), model optimasi (`model.py`), dan pengujian (`tests/`) |
 | `data/` | Data TKPI 2020: data gizi mentah dan data bersih berlabel harga |
 | `notebooks/stuncare_skripsi.ipynb` | Notebook skripsi: pra-pemrosesan, model, eksperimen MILP/GA/BPSO/PSO, dan analisis hasil |
 | `notebooks/output/app/` | Data model yang dibaca aplikasi, diekspor dari notebook |
-| `notebooks/output/skripsi/` | Tabel hasil eksperimen yang dilaporkan pada skripsi |
+| `notebooks/output/skripsi/` | Tabel hasil eksperimen yang dilaporkan pada skripsi, dibaca juga oleh halaman Evaluasi model |
 | `requirements.txt` | Dependensi aplikasi (dipakai Streamlit Community Cloud) |
 | `requirements-dev.txt` | Lingkungan lengkap untuk menjalankan notebook dan pengujian |
 
@@ -40,7 +40,7 @@ python -m pytest app/tests
 Model utama adalah Mixed Integer Linear Programming (MILP) dengan solver HiGHS, yang menghasilkan solusi optimal
 terbukti dan digunakan sebagai acuan. Sebagai pembanding, digunakan tiga metaheuristik, yaitu Genetic Algorithm
 (GA), Binary Particle Swarm Optimization (BPSO), dan Particle Swarm Optimization (PSO). Rincian batasan, data,
-dan keterbatasan model dijelaskan pada notebook dan pada bagian "Tentang model" di aplikasi.
+dan keterbatasan model dijelaskan pada notebook.
 
 ## Sumber data
 
