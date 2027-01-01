@@ -15,7 +15,7 @@ BUDGET = 20_000
 # anggaran yang pas dengan menu termurah
 TIGHT_BUDGET = M.CFG["MILP_COST"]["1-3"] + M.OIL_COST + 1
 
-# buka halaman Buat menu, geser anggaran, lalu tekan Buat menu
+# buka halaman Recommendation, geser anggaran, lalu tekan Buat menu
 def run_app(budget):
     at = AppTest.from_file(str(APP / "menu.py"), default_timeout=300).run()
     at.select_slider[0].set_value(budget).run()
@@ -89,7 +89,7 @@ def test_home_button_opens_menu_page():
     at.button(key="menu_atas").click().run()
     assert not at.exception and at.title[0].value == "Buat menu"
 
-# angka di halaman Evaluasi model harus sama dengan tabel #6.1 dan #6.4 di notebook
+# angka di halaman Model Evaluation harus sama dengan tabel #6.1 dan #6.4 di notebook
 def test_evaluation_page_matches_notebook():
     at = AppTest.from_file(str(APP / "evaluasi.py"), default_timeout=60).run()
     assert not at.exception

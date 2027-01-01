@@ -1,4 +1,4 @@
-# Halaman Evaluasi model, dashboard hasil eksperimen skripsi
+# Halaman Model Evaluation, dashboard hasil eksperimen skripsi
 # Semua angka dihitung dari log eksperimen yang tersimpan, eksperimennya tidak dijalankan ulang
 
 import altair as alt

@@ -15,7 +15,7 @@ Aplikasi ini merupakan proof of concept dan belum divalidasi oleh ahli gizi.
 | `data/` | Data TKPI 2020: data gizi mentah dan data bersih berlabel harga |
 | `notebooks/stuncare_skripsi.ipynb` | Notebook skripsi: pra-pemrosesan, model, eksperimen MILP/GA/BPSO/PSO, dan analisis hasil |
 | `notebooks/output/app/` | Data model yang dibaca aplikasi, diekspor dari notebook |
-| `notebooks/output/skripsi/` | Tabel hasil eksperimen yang dilaporkan pada skripsi, dibaca juga oleh halaman Evaluasi model |
+| `notebooks/output/skripsi/` | Tabel hasil eksperimen yang dilaporkan pada skripsi, dibaca juga oleh halaman Model Evaluation |
 | `requirements.txt` | Dependensi aplikasi (dipakai Streamlit Community Cloud) |
 | `requirements-dev.txt` | Lingkungan lengkap untuk menjalankan notebook dan pengujian |
 

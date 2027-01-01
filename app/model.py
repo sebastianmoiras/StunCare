@@ -42,17 +42,17 @@ TOL = 1e-9
 # jumlah menu paling banyak di aplikasi, kenapa 10:
 # - tiap menu dihitung sendiri, jadi makin banyak menu makin lama nunggunya
 #   anggaran Rp 100.000 (1-3 tahun): 10 menu 36 detik, minta 50 menu 139 detik dan yang keluar cuma 32
-# - 10 menu itu sudah memuat 104 jenis lauk, sayur, dan buah
+# - 10 menu itu sudah memuat 104 jenis lauk, sayur, dan buah, hitungannya ada di count_foods
 MAX_MENUS = 10
 
 # rentang slider anggaran per hari (Rp), kenapa pakai rentang:
 # - supaya pengguna gak bisa mengisi anggaran yang pasti gagal, ini prinsip error prevention dan constraints
 #   dari Nielsen Norman Group: https://www.nngroup.com/articles/slips/
 # - paling kecil = batas porsi Rp 14.783 (1-3 tahun) dan Rp 13.147 (4-6 tahun), dibulatkan ke atas
-# - paling besar Rp 100.000, di situ menu termahal dari 10 menu baru Rp 57.584 (1-3 tahun)
+# - paling besar Rp 60.000, soalnya waktu dicoba sampai Rp 100.000 menu termahalnya cuma Rp 57.584 (1-3 tahun)
 # - kalau ada bahan yang dihindari atau diwajibkan, batas porsinya bisa naik, jadi pesan anggaran kurang tetap dipakai
 MIN_BUDGET = {"1-3": 15_000, "4-6": 14_000}
-MAX_BUDGET = 100_000
+MAX_BUDGET = 60_000
 BUDGET_STEP = 1_000
 
 # bagian menu yang sebaiknya beda antar pilihan menu
@@ -727,7 +727,18 @@ def alternatives(
             message = "Tidak ada menu lain dengan bahan baru yang sesuai anggaran dan pilihan bahan Anda."
     return menus, message, min_cost, n_failed
 
-# jumlah bahan yang beda dari semua menu
+# jumlah bahan yang beda dari semua menu, bahan yang sama dihitung sekali
+#
+# kenapa cuma 104 padahal bahannya 226 (10 menu MILP, 1-3 tahun, Rp 60.000):
+# - 226 = 26 pokok + 30 hewani + 26 nabati + 96 sayur + 48 buah
+# - pokok gak dihitung karena boleh sama, sisanya 200
+# - hewani 30, semua kepakai
+# - nabati 24, mete dan wijen gak bisa masuk menu umur ini
+# - sayur 30, tiap menu cuma 3
+# - buah 20, tiap menu cuma 2
+# - 30 + 24 + 30 + 20 = 104, jadi sudah mentok
+# - bahan baru tiap menu: 14 + 12 + 11 + 12 + 11 + 10 + 10 + 8 + 8 + 8 = 104
+# - di Rp 20.000 cuma 50, di Rp 100.000 tetap 104
 def count_foods(menus, parts):
     return len(set().union(*[food_codes(r, parts) for r in menus]))
 

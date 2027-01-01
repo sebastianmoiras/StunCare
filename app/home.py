@@ -1,4 +1,4 @@
-# Halaman Beranda, isinya penjelasan stunting dan Tentang Kita
+# Halaman Home, isinya penjelasan stunting dan Tentang Kita
 
 import streamlit as st
 
@@ -45,7 +45,7 @@ ABOUT = [
     ),
 ]
 
-# tombol ke halaman pembuat menu
+# tombol ke halaman Recommendation
 def menu_button(key):
     if st.button("Buat menu sekarang", key=key, icon=":material/restaurant_menu:", type="primary"):
         st.switch_page("menu.py")

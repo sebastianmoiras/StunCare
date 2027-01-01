@@ -1,4 +1,4 @@
-# Halaman Buat menu, input di sidebar dan hasil di tengah
+# Halaman Recommendation, input di sidebar dan hasil di tengah
 
 import altair as alt
 import numpy as np
@@ -15,9 +15,6 @@ ALGOS = {
     "BPSO": "bpso",
     "PSO": "pso",
 }
-
-# perkiraan waktu hitung satu menu (detik), rata-rata dari uji 4 menu di Rp 20.000 dan Rp 60.000
-SECONDS_PER_MENU = {"milp": 4, "ga": 21, "bpso": 19, "pso": 11}
 
 SLOT_LABEL = {
     "pagi": "Makan pagi",
@@ -77,8 +74,6 @@ with st.sidebar:
         help="Menu ditambah selama masih ada bahan baru yang muat dalam anggaran, sampai batas ini. "
              "Makin banyak menu, makin lama hitungnya.",
     )
-    # diisi di bawah, soalnya waktunya tergantung metode yang dipilih
-    tempat_waktu = st.empty()
 
     go = st.button(
         "Buat menu",
@@ -93,12 +88,19 @@ with st.sidebar:
 
     with st.expander("Preferensi bahan", icon=":material/tune:"):
         codes = list(M.FOODS.sort_values(["posisi", "nama_bahan"])["kode"])
-        must = st.multiselect("Wajib ada", codes, format_func=food_label, placeholder="Pilih bahan…")
+        must = st.multiselect(
+            "Wajib ada",
+            codes,
+            format_func=food_label,
+            placeholder="Pilih bahan…",
+            help="Muncul minimal 1 kali sehari di tiap menu, tidak harus tiap makan.",
+        )
         avoid = st.multiselect(
             "Hindari (alergi / tidak suka / tidak tersedia)",
             [c for c in codes if c not in must],
             format_func=food_label,
             placeholder="Pilih bahan…",
+            help="Tidak akan muncul di menu mana pun.",
         )
 
     with st.expander("Aturan variasi", icon=":material/shuffle:"):
@@ -139,23 +141,10 @@ with st.sidebar:
                      "antar-run, bukan cara mencari menu yang lebih baik.",
             )
 
-    detik = n_menus * SECONDS_PER_MENU[algo]
-    lama = f"{detik} detik" if detik < 60 else f"{num(detik / 60)} menit"
-    tempat_waktu.caption(f"Perkiraan waktu hitung: sekitar {lama}.")
-
-# ==== Judul dan penjelasan ====
+# ==== Judul ====
 
 st.title("Buat menu")
-st.markdown(
-    "Aplikasi ini menyusun rekomendasi bahan makanan harian untuk balita usia 12–59 bulan dengan biaya bahan serendah "
-    "mungkin. Menu disusun supaya memenuhi AKG Permenkes 28/2019, tidak melewati batas atas asupan (UL), dan mengikuti "
-    "pola tiga kali makan utama serta dua kali selingan buah."
-)
-
-st.caption(
-    "Hasil di halaman ini adalah perkiraan, bukan saran medis. Tetap konsultasikan kebutuhan gizi anak ke dokter atau "
-    "ahli gizi. Penjelasan lain ada di Tentang Kita pada halaman Beranda."
-)
+st.caption("Hasil ini perkiraan, bukan saran medis. Tetap konsultasikan ke dokter atau ahli gizi.")
 
 # ==== Tampilan satu menu ====
 
