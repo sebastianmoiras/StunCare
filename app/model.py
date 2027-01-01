@@ -608,34 +608,36 @@ def solve_day(
     short = budget is not None and min_cost > budget
     food_budget = None if budget is None else budget - OIL_COST
 
-    # cari lagi kalau anggarannya kurang atau menunya harus beda dari yang sebelumnya
-    if short or len(prefer_new) or len(differ_from):
-        akg_mode = "sebisanya" if short else "wajib"
-        r = solve_milp(prob, akg_mode, food_budget, prefer_new, differ_from)
-    if r is None:
+    info = {"min_cost": min_cost, "short": short, "failed": False}
+
+    # anggaran kurang dan porsi minimum aja gak cukup, jadi menunya memang gak bisa disusun
+    if short:
         porsi_kecil = solve_milp(prob, akg_mode="bebas")["cost"] + OIL_COST
-        message = (
-            f"Anggaran {rp(budget or 0)} tidak cukup untuk menyusun menu dengan porsi minimum (paling murah "
-            f"{rp(porsi_kecil)}, itu pun belum memenuhi AKG). Menu yang memenuhi AKG mulai {rp(min_cost)} per hari."
-        )
-        return {"ok": False, "message": message, "min_cost": min_cost}
-    info = {"min_cost": min_cost, "short": short, "fallback_note": ""}
+        if porsi_kecil > budget:
+            message = (
+                f"Anggaran {rp(budget)} tidak cukup untuk menyusun menu dengan porsi minimum (paling murah "
+                f"{rp(porsi_kecil)}, itu pun belum memenuhi AKG). Menu yang memenuhi AKG mulai {rp(min_cost)} per hari."
+            )
+            return {**info, "ok": False, "message": message}
+
     if algo == "milp":
+        # cari lagi kalau anggarannya kurang atau menunya harus beda dari yang sebelumnya
+        if short or len(prefer_new) or len(differ_from):
+            r = solve_milp(prob, "sebisanya" if short else "wajib", food_budget, prefer_new, differ_from)
+        if r is None:
+            return {**info, "ok": False, "message": "Tidak ada menu lain yang memenuhi semua aturan (dibuktikan MILP)."}
         return {**r, **info}
 
-    # metaheuristik, kalau gagal yang dipakai hasil MILP tadi
+    # metaheuristik, kalau gagal ya gagal, gak diganti hasil MILP
     prob.budget = food_budget
     prob.soft_akg = short
     prob.shown = prob.data["kode"].isin(prefer_new).to_numpy()
     prob.previous = [prob.data["kode"].isin(menu).to_numpy() for menu in differ_from]
-    r_algo = RUNNERS[algo](prob, seed, max_evals, **TUNED[algo])
-    if r_algo is not None:
-        return {**r_algo, **info}
-    evals = f"{max_evals:,}".replace(",", ".")
-    info["fallback_note"] = (
-        f"{algo.upper()} tidak menemukan menu yang memenuhi semua aturan dalam {evals} evaluasi. Metode ini "
-        "memang mencari secara acak, jadi bukan karena pilihan Anda. Menu yang ditampilkan adalah hasil MILP."
-    )
+    r = RUNNERS[algo](prob, seed, max_evals, **TUNED[algo])
+    if r is None:
+        evals = f"{max_evals:,}".replace(",", ".")
+        message = f"{algo.upper()} tidak menemukan menu yang memenuhi semua aturan dalam {evals} evaluasi."
+        return {**info, "ok": False, "failed": True, "message": message}
     return {**r, **info}
 
 # jelaskan kenapa gak ada menu yang memenuhi semua constraint
@@ -660,7 +662,8 @@ def food_codes(r, parts=tuple(PART_LABEL)):
     return set(used.loc[used["posisi"].isin(parts), "kode"])
 
 # buat sampai n menu yang beda, berhenti kalau udah gak ada bahan baru yang bisa masuk
-# message diisi kalau jumlah menunya kurang dari n
+# message diisi kalau MILP berhenti sebelum n menu, atau kalau gak ada menu sama sekali
+# n_failed = berapa kali metaheuristik gagal, menu berikutnya tetap dicari
 #
 # aturannya sama buat MILP, GA, BPSO, dan PSO, yang beda cuma cara mencarinya:
 # - bahan lama masih boleh dipakai, tapi sesedikit mungkin
@@ -682,7 +685,7 @@ def alternatives(
     age, n=MAX_MENUS, differ=DIFFER_DEFAULT, algo="milp", avoid=(), must=(), once=(), budget=None, seed=0,
 ):
     parts = differ or list(PART_LABEL)
-    menus, shown, message, min_cost = [], set(), "", None
+    menus, shown, message, min_cost, n_failed = [], set(), "", None, 0
     for k in range(n):
         previous = [food_codes(r) for r in menus]
 
@@ -695,26 +698,34 @@ def alternatives(
             seed=seed + k, prefer_new=shown, differ_from=previous,
         )
 
-        # gak ada bahan baru di batas ini, coba sampai anggaran penuh
-        if batas != budget and not (r["ok"] and food_codes(r, parts) - shown - set(must)):
+        # MILP: gak ada bahan baru di batas ini, coba sampai anggaran penuh
+        if algo == "milp" and batas != budget and not (r["ok"] and food_codes(r, parts) - shown - set(must)):
             r = solve_day(
                 age, algo, avoid, must, once, budget,
                 seed=seed + k, prefer_new=shown, differ_from=previous,
             )
         if k == 0:
             min_cost = r.get("min_cost")
+
+        # metaheuristik gagal, atau menunya gak punya bahan baru
+        new = food_codes(r, parts) - shown - set(must) if r["ok"] else set()
+        if algo != "milp" and (r.get("failed") or (r["ok"] and menus and not new)):
+            n_failed += 1
+            message = r.get("message", message)
+            continue
         if not r["ok"]:
             message = r["message"]
             break
-        new = food_codes(r, parts) - shown - set(must)
-        if k > 0 and not new:
+        if menus and not new:
             break
         menus.append(r)
         shown |= new
 
-    if 0 < len(menus) < n:
-        message = "Tidak ada menu lain dengan bahan baru yang sesuai anggaran dan pilihan bahan Anda."
-    return menus, message, min_cost
+    if menus:
+        message = ""
+        if algo == "milp" and len(menus) < n:
+            message = "Tidak ada menu lain dengan bahan baru yang sesuai anggaran dan pilihan bahan Anda."
+    return menus, message, min_cost, n_failed
 
 # jumlah bahan yang beda dari semua menu
 def count_foods(menus, parts):

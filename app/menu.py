@@ -16,6 +16,9 @@ ALGOS = {
     "PSO": "pso",
 }
 
+# perkiraan waktu hitung satu menu (detik), rata-rata dari uji 4 menu di Rp 20.000 dan Rp 60.000
+SECONDS_PER_MENU = {"milp": 4, "ga": 21, "bpso": 19, "pso": 11}
+
 SLOT_LABEL = {
     "pagi": "Makan pagi",
     "selingan pagi": "Selingan pagi",
@@ -72,9 +75,10 @@ with st.sidebar:
         max_value=M.MAX_MENUS,
         value=M.MAX_MENUS,
         help="Menu ditambah selama masih ada bahan baru yang muat dalam anggaran, sampai batas ini. "
-             "Satu menu butuh sekitar 6 detik.",
+             "Makin banyak menu, makin lama hitungnya.",
     )
-    st.caption(f"Perkiraan waktu hitung: sekitar {max(1, round(n_menus * 6 / 60))} menit.")
+    # diisi di bawah, soalnya waktunya tergantung metode yang dipilih
+    tempat_waktu = st.empty()
 
     go = st.button(
         "Buat menu",
@@ -124,7 +128,7 @@ with st.sidebar:
             st.caption(
                 f"{evals} evaluasi, parameter hasil tuning skripsi (#5.5). Aturan menunya sama dengan MILP. Kalau "
                 "anggaran kurang, metode ini mencari menu dalam anggaran dengan kekurangan gizi sekecil mungkin. "
-                "Kalau tidak menemukan menu, aplikasi menampilkan hasil MILP dengan keterangan."
+                "Kalau tidak menemukan menu, hasilnya ditampilkan sebagai gagal."
             )
             seed = st.number_input(
                 "Seed angka acak",
@@ -134,6 +138,10 @@ with st.sidebar:
                 help="Bawaan 0, ditetapkan sebelum melihat hasil. Mengganti seed hanya menunjukkan variasi "
                      "antar-run, bukan cara mencari menu yang lebih baik.",
             )
+
+    detik = n_menus * SECONDS_PER_MENU[algo]
+    lama = f"{detik} detik" if detik < 60 else f"{num(detik / 60)} menit"
+    tempat_waktu.caption(f"Perkiraan waktu hitung: sekitar {lama}.")
 
 # ==== Judul dan penjelasan ====
 
@@ -167,12 +175,7 @@ def show_summary(r, gizi, budget):
         c3.metric("Gizi", "AKG terpenuhi", border=True, help=f"Semua zat gizi ≥ 100 % AKG. Biaya {cara}.")
 
     # metode yang menghasilkan menu ini, bukan yang sedang dipilih di sidebar
-    metode = "MILP" if r["optimal"] else st.session_state.get("metode", "milp").upper()
-    st.caption(f"Menu ini dihitung dengan metode {metode}.")
-
-    # metaheuristik gagal, jadi yang tampil hasil MILP
-    if r["fallback_note"]:
-        st.markdown(r["fallback_note"])
+    st.caption(f"Menu ini dihitung dengan metode {st.session_state['metode'].upper()}.")
 
     # zat gizi yang masih kurang
     if r["short"]:
@@ -281,21 +284,30 @@ def show_shopping(menu, nomor):
 
 # seluruh hasil, dari status anggaran sampai detail menu
 def show_results():
-    menus, message, min_cost, budget, n_menus = st.session_state["hasil"]
+    menus, message, min_cost, n_failed, budget, n_menus = st.session_state["hasil"]
+    metode = st.session_state["metode"].upper()
 
     if min_cost and min_cost > budget:
         pesan = f"Anggaran {M.rp(budget)} di bawah biaya minimum untuk memenuhi 100 % AKG ({M.rp(min_cost)}). "
         if menus:
             pesan += "Menu di bawah ini adalah menu terbaik dalam anggaran, tapi belum memenuhi AKG. "
         st.warning(pesan + f"Perlu tambahan {M.rp(min_cost - budget)} supaya AKG terpenuhi.")
+    elif min_cost and metode != "MILP":
+        st.markdown(
+            f"Anggaran {M.rp(budget)} mencukupi. Biaya minimum untuk memenuhi AKG adalah {M.rp(min_cost)} (dihitung MILP)."
+        )
     elif min_cost:
         st.markdown(
             f"Anggaran {M.rp(budget)} mencukupi. Biaya menu termurah yang memenuhi AKG adalah {M.rp(min_cost)}, "
             "sedangkan menu lainnya adalah variasi yang masih dalam anggaran."
         )
     if not menus:
+        if n_failed:
+            message = f"{metode}: {n_failed} dari {n_menus} menu gagal ditemukan. {message}"
         st.error(message)
         return
+    if n_failed:
+        st.warning(f"{metode}: {n_failed} dari {n_menus} menu gagal ditemukan.")
 
     ringkasan = (
         f"Dengan anggaran {M.rp(budget)} tersedia {len(menus)} menu dengan {M.count_foods(menus, M.DIFFER_DEFAULT)} "

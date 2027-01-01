@@ -36,7 +36,7 @@ def test_menu_follows_all_constraints():
     assert abs(cost[0] - r["cost"]) < 0.01
 
 def test_alternatives_differ_in_chosen_parts():
-    menus, _, _ = M.alternatives("1-3", 3, differ=["lauk_hewani", "sayur"])
+    menus, _, _, _ = M.alternatives("1-3", 3, differ=["lauk_hewani", "sayur"])
     used = [M.food_codes(r, ["lauk_hewani", "sayur"]) for r in menus]
     assert len(menus) == 3
     assert not (used[0] & used[1] or used[0] & used[2] or used[1] & used[2])
@@ -76,8 +76,8 @@ def test_budget_too_small_for_minimum_portions():
     assert not r["ok"] and "porsi minimum" in r["message"]
 
 def test_bigger_budget_gives_more_menus():
-    tight, tight_message, _ = M.alternatives("1-3", budget=TIGHT_BUDGET)
-    loose, _, _ = M.alternatives("1-3", budget=BUDGET)
+    tight, tight_message, _, _ = M.alternatives("1-3", budget=TIGHT_BUDGET)
+    loose, _, _, _ = M.alternatives("1-3", budget=BUDGET)
     assert len(tight) < len(loose) <= M.MAX_MENUS
     assert tight_message
     assert M.count_foods(tight, M.DIFFER_DEFAULT) < M.count_foods(loose, M.DIFFER_DEFAULT)
@@ -115,31 +115,39 @@ def test_streamlit_app_with_small_budget():
 
 def test_meta_ga_runs_with_tuned_params():
     r = M.solve_day("1-3", "ga", max_evals=20_000)
-    assert r["ok"] and not r["fallback_note"]
+    assert r["ok"]
 
-def test_meta_failed_falls_back_to_milp():
-    # 200 evaluasi terlalu sedikit buat GA, jadi harus diganti menu MILP
-    r = M.solve_day("1-3", "ga", max_evals=200)
-    assert r["optimal"] and "MILP" in r["fallback_note"]
-    assert abs(r["cost"] - M.CFG["MILP_COST"]["1-3"]) < 0.01
+# evaluasinya sengaja terlalu sedikit, hasilnya harus gagal dan gak diganti menu MILP
+@pytest.mark.parametrize("algo, budget, evals", [("ga", BUDGET, 200), ("ga", 16_000, 200), ("pso", 16_000, 20_000)])
+def test_meta_failed_is_reported_as_failed(algo, budget, evals):
+    r = M.solve_day("1-3", algo, budget=budget, max_evals=evals)
+    assert not r["ok"] and r["failed"] and "F" not in r
+    assert f"{algo.upper()} tidak menemukan menu" in r["message"]
+
+def test_meta_failed_menus_are_counted():
+    # PSO gak pernah berhasil di anggaran Rp 20.000
+    menus, message, _, n_failed = M.alternatives("1-3", 2, algo="pso", budget=BUDGET)
+    assert not menus and n_failed == 2
+    assert "PSO tidak menemukan menu" in message
 
 # aturan variasinya harus sama dengan MILP: AKG tetap terpenuhi, dalam anggaran, dan ada bahan baru
 @pytest.mark.parametrize("algo", ["milp", "ga", "bpso", "pso"])
 def test_meta_same_variation_rules_as_milp(algo):
-    menus, _, _ = M.alternatives("1-3", 2, algo=algo, budget=60_000)
-    assert len(menus) == 2
+    menus, _, _, n_failed = M.alternatives("1-3", 2, algo=algo, budget=60_000)
+    assert menus and len(menus) + n_failed == 2
     for r in menus:
         assert r["min_pct"] >= 99.95 and r["cost"] + M.OIL_COST <= 60_000 + 0.01
-    assert M.food_codes(menus[1]) - M.food_codes(menus[0])
+    for lama, baru in zip(menus, menus[1:]):
+        assert M.food_codes(baru) - M.food_codes(lama)
 
 def test_meta_must_food_is_included():
     must = M.FOODS.query("posisi == 'sayur'")["kode"].iloc[0]
     r = M.solve_day("1-3", "ga", must=[must], budget=60_000, max_evals=100_000)
     assert r["ok"] and must in M.food_codes(r)
 
-@pytest.mark.parametrize("algo", ["ga", "bpso", "pso"])
-def test_meta_budget_below_minimum(algo):
-    r = M.solve_day("1-3", algo, budget=16_000, max_evals=20_000)
+@pytest.mark.parametrize("algo, evals", [("ga", 20_000), ("bpso", M.MAX_EVALS)])
+def test_meta_budget_below_minimum(algo, evals):
+    r = M.solve_day("1-3", algo, budget=16_000, max_evals=evals)
     assert r["ok"] and r["short"]
     assert r["cost"] + M.OIL_COST <= 16_000 + 0.01
 
