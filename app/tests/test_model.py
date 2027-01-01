@@ -15,13 +15,10 @@ BUDGET = 20_000
 # anggaran yang pas dengan menu termurah
 TIGHT_BUDGET = M.CFG["MILP_COST"]["1-3"] + M.OIL_COST + 1
 
-# buka halaman Buat menu, isi anggaran, lalu tekan Buat menu
+# buka halaman Buat menu, geser anggaran, lalu tekan Buat menu
 def run_app(budget):
     at = AppTest.from_file(str(APP / "menu.py"), default_timeout=300).run()
-
-    # tombolnya mati kalau anggaran belum diisi
-    assert at.button[0].disabled
-    at.number_input[0].set_value(budget).run()
+    at.select_slider[0].set_value(budget).run()
     at.button[0].click().run()
     assert not at.exception
     return at
@@ -125,6 +122,20 @@ def test_meta_failed_falls_back_to_milp():
     r = M.solve_day("1-3", "ga", max_evals=200)
     assert r["optimal"] and "MILP" in r["fallback_note"]
     assert abs(r["cost"] - M.CFG["MILP_COST"]["1-3"]) < 0.01
+
+# aturan variasinya harus sama dengan MILP: AKG tetap terpenuhi, dalam anggaran, dan ada bahan baru
+@pytest.mark.parametrize("algo", ["milp", "ga", "bpso", "pso"])
+def test_meta_same_variation_rules_as_milp(algo):
+    menus, _, _ = M.alternatives("1-3", 2, algo=algo, budget=60_000)
+    assert len(menus) == 2
+    for r in menus:
+        assert r["min_pct"] >= 99.95 and r["cost"] + M.OIL_COST <= 60_000 + 0.01
+    assert M.food_codes(menus[1]) - M.food_codes(menus[0])
+
+def test_meta_must_food_is_included():
+    must = M.FOODS.query("posisi == 'sayur'")["kode"].iloc[0]
+    r = M.solve_day("1-3", "ga", must=[must], budget=60_000, max_evals=100_000)
+    assert r["ok"] and must in M.food_codes(r)
 
 @pytest.mark.parametrize("algo", ["ga", "bpso", "pso"])
 def test_meta_budget_below_minimum(algo):

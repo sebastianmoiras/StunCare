@@ -57,18 +57,19 @@ with st.sidebar:
     age = M.age_group(months)
     st.caption(f"Kelompok AKG: {age} tahun (Permenkes 28/2019)")
 
-    budget = st.number_input(
-        "Anggaran per hari (Rp, bahan + minyak goreng)",
-        min_value=1_000,
-        max_value=200_000,
-        value=None,
-        step=1_000,
-        placeholder="contoh: 20000",
+    # pilihan anggaran tetap disimpan waktu umur diganti, dinaikkan kalau di bawah batas umur itu
+    min_budget = M.MIN_BUDGET[age]
+    st.session_state["anggaran"] = max(min_budget, st.session_state.get("anggaran", 20_000))
+    budget = st.select_slider(
+        "Anggaran per hari (bahan + minyak goreng)",
+        range(min_budget, M.MAX_BUDGET + 1, M.BUDGET_STEP),
+        format_func=M.rp,
+        key="anggaran",
     )
-    n_menus = st.number_input(
+    n_menus = st.slider(
         "Jumlah menu maksimal",
         min_value=1,
-        max_value=50,
+        max_value=M.MAX_MENUS,
         value=M.MAX_MENUS,
         help="Menu ditambah selama masih ada bahan baru yang muat dalam anggaran, sampai batas ini. "
              "Satu menu butuh sekitar 6 detik.",
@@ -80,15 +81,11 @@ with st.sidebar:
         icon=":material/restaurant_menu:",
         type="primary",
         width="stretch",
-        disabled=budget is None,
     )
-    if budget is None:
-        st.caption("Isi anggaran dulu untuk membuat menu.")
-    else:
-        st.caption(
-            "Kalau anggaran cukup, menu pertama adalah menu termurah yang memenuhi AKG dan menu berikutnya menjadi "
-            "variasi. Kalau anggaran kurang, yang ditampilkan adalah menu dengan pemenuhan gizi terbaik."
-        )
+    st.caption(
+        "Kalau anggaran cukup, menu pertama adalah menu termurah yang memenuhi AKG dan menu berikutnya menjadi "
+        "variasi. Kalau anggaran kurang, yang ditampilkan adalah menu dengan pemenuhan gizi terbaik."
+    )
 
     with st.expander("Preferensi bahan", icon=":material/tune:"):
         codes = list(M.FOODS.sort_values(["posisi", "nama_bahan"])["kode"])
@@ -125,7 +122,7 @@ with st.sidebar:
         seed = 0
         if algo != "milp":
             st.caption(
-                f"{evals} evaluasi, parameter hasil tuning skripsi (#5.5). Wajib-ada hanya dijamin oleh MILP. Kalau "
+                f"{evals} evaluasi, parameter hasil tuning skripsi (#5.5). Aturan menunya sama dengan MILP. Kalau "
                 "anggaran kurang, metode ini mencari menu dalam anggaran dengan kekurangan gizi sekecil mungkin. "
                 "Kalau tidak menemukan menu, aplikasi menampilkan hasil MILP dengan keterangan."
             )
@@ -151,12 +148,6 @@ st.caption(
     "Hasil di halaman ini adalah perkiraan, bukan saran medis. Tetap konsultasikan kebutuhan gizi anak ke dokter atau "
     "ahli gizi. Penjelasan lain ada di Tentang Kita pada halaman Beranda."
 )
-
-if must and algo != "milp":
-    st.warning(
-        "Bahan wajib hanya dijamin masuk ke menu oleh MILP. Pada metaheuristik, bahan tersebut hanya tidak dikeluarkan "
-        "dari pilihan."
-    )
 
 # ==== Tampilan satu menu ====
 
@@ -308,11 +299,15 @@ def show_results():
 
     ringkasan = (
         f"Dengan anggaran {M.rp(budget)} tersedia {len(menus)} menu dengan {M.count_foods(menus, M.DIFFER_DEFAULT)} "
-        f"jenis lauk, sayur, dan buah yang berbeda ({M.count_foods(menus, ['lauk_hewani'])} lauk hewani)."
+        "jenis lauk, sayur, dan buah yang berbeda."
     )
     if len(menus) == n_menus:
         ringkasan += " Jumlah ini dibatasi oleh pengaturan jumlah menu maksimal, variasi lain masih tersedia."
     st.markdown(ringkasan)
+
+    # jumlah bahan unik per bagian dari semua menu, bahan yang muncul berkali-kali dihitung sekali
+    for kolom, bagian in zip(st.columns(len(M.DIFFER_DEFAULT)), M.DIFFER_DEFAULT):
+        kolom.metric(M.PART_LABEL[bagian], M.count_foods(menus, [bagian]), border=True)
     if message:
         st.caption(message)
 
@@ -327,7 +322,15 @@ def show_results():
     })
     if any(r["short"] for r in menus):
         tabel["Pemenuhan gizi terendah"] = [f"{short_pct(r['min_pct'])} AKG" for r in menus]
+    else:
+        tabel.insert(1, "Jenis", ["Termurah"] + ["Variasi"] * (len(menus) - 1))
+        tabel["Selisih dari termurah"] = [M.rp(r["cost"] - menus[0]["cost"]) for r in menus]
+
+    # bahan baru dihitung dari urutan tabel, yaitu bahan yang belum ada di menu-menu di atasnya
+    jumlah = [M.count_foods(menus[:i], M.DIFFER_DEFAULT) for i in range(len(menus) + 1)]
+    tabel["Bahan baru"] = np.diff(jumlah)
     st.dataframe(tabel, hide_index=True)
+    st.caption("Bahan baru adalah jumlah lauk, sayur, dan buah yang belum ada di menu-menu di atasnya.")
 
     pick = st.selectbox("Lihat detail", range(len(menus)), format_func=lambda i: f"Menu {i + 1} · {biaya[i]}")
     r = menus[pick]

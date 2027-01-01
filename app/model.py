@@ -39,8 +39,21 @@ POSITIONS = [(waktu, pos) for waktu, isi in CFG["SLOT_TEMPLATE"] for pos in isi]
 # toleransi pembulatan komputer, violation sampai angka ini dianggap 0
 TOL = 1e-9
 
-# jumlah menu bawaan aplikasi
+# jumlah menu paling banyak di aplikasi, kenapa 10:
+# - tiap menu dihitung sendiri, jadi makin banyak menu makin lama nunggunya
+#   anggaran Rp 100.000 (1-3 tahun): 10 menu 36 detik, minta 50 menu 139 detik dan yang keluar cuma 32
+# - 10 menu itu sudah memuat 104 jenis lauk, sayur, dan buah
 MAX_MENUS = 10
+
+# rentang slider anggaran per hari (Rp), kenapa pakai rentang:
+# - supaya pengguna gak bisa mengisi anggaran yang pasti gagal, ini prinsip error prevention dan constraints
+#   dari Nielsen Norman Group: https://www.nngroup.com/articles/slips/
+# - paling kecil = batas porsi Rp 14.783 (1-3 tahun) dan Rp 13.147 (4-6 tahun), dibulatkan ke atas
+# - paling besar Rp 100.000, di situ menu termahal dari 10 menu baru Rp 57.584 (1-3 tahun)
+# - kalau ada bahan yang dihindari atau diwajibkan, batas porsinya bisa naik, jadi pesan anggaran kurang tetap dipakai
+MIN_BUDGET = {"1-3": 15_000, "4-6": 14_000}
+MAX_BUDGET = 100_000
+BUDGET_STEP = 1_000
 
 # bagian menu yang sebaiknya beda antar pilihan menu
 DIFFER_DEFAULT = ["lauk_hewani", "lauk_nabati", "sayur", "buah"]
@@ -146,6 +159,11 @@ class DayProblem:
         self.budget = None
         self.soft_akg = False
 
+        # aturan variasi, kosong buat menu pertama
+        # shown = bahan yang udah pernah muncul, previous = bahan di tiap menu sebelumnya
+        self.shown = np.zeros(len(self.data), bool)
+        self.previous = []
+
 # ubah angka 0-1 jadi pilihan bahan
 def pick(z, options):
     i = (z * len(options)).astype(int)
@@ -198,14 +216,25 @@ def evaluate_plan(prob, F, G):
     animal_short = np.maximum(0.0, nabati - G[:, Q_ANIMAL].sum(axis=1)) / nabati
 
     violation = over.sum(axis=1) + over_energy + same_kind + repeat + animal_short
+
+    # bahan wajib yang belum masuk, dan menu yang sama persis dengan menu sebelumnya
+    for i in np.where(prob.must)[0]:
+        violation = violation + (F != i).all(axis=1)
+    for menu in prob.previous:
+        violation = violation + menu[F].all(axis=1)
     if prob.budget is not None:
         violation = violation + np.maximum(0.0, cost - prob.budget) / prob.budget
 
-    # anggaran kurang: yang dicari % AKG terendah paling tinggi, lalu total kekurangan gizi, lalu biaya
+    # urutannya sama dengan MILP: bahan lama sesedikit mungkin dulu, baru biaya
+    # satu bahan lama dihitung Rp 1 juta, jadi selalu lebih berat dari biaya menu
+    old = prob.shown[F].sum(axis=1)
+
+    # anggaran kurang: % AKG terendah paling tinggi, lalu total kekurangan gizi, lalu bahan lama, lalu biaya
     if prob.soft_akg:
         pct = np.minimum(1.0, (intake[:, prob.min_idx] + prob.oil) / prob.akg)
-        cost = 1e4 * (1 - pct.min(axis=1)) + (1 - pct).sum(axis=1) + 1e-3 * cost / prob.budget
+        cost = 1e4 * (1 - pct.min(axis=1)) + (1 - pct).sum(axis=1) + 1e-3 * cost / prob.budget + 1e-3 * old
     else:
+        cost = cost + 1e6 * old
         violation = violation + short.sum(axis=1)
     return cost, violation
 
@@ -556,6 +585,14 @@ RUNNERS = {"pso": run_pso, "ga": run_ga, "bpso": run_bpso}
 # buat satu menu untuk 1 hari, budget udah termasuk minyak goreng
 # anggaran cukup  : menu termurah yang memenuhi AKG
 # anggaran kurang : menu dengan gizi terbaik dalam anggaran (short = True)
+#
+# kenapa ada dua batas anggaran (dihitung MILP, sudah termasuk minyak goreng):
+# 1. batas porsi = biaya termurah buat mengisi semua posisi makan dengan porsi minimum, AKG belum dilihat
+#    Rp 14.783 (1-3 tahun) dan Rp 13.147 (4-6 tahun), di bawah ini menu sehari memang gak bisa disusun
+# 2. batas gizi = biaya termurah yang memenuhi 100 % AKG
+#    Rp 17.579 (1-3 tahun) dan Rp 16.627 (4-6 tahun)
+# di antara dua batas itu menunya bisa disusun tapi AKG belum terpenuhi, jadi yang dicari gizi terbaik
+# semua angka ini ikut harga dan data gizi bahan, kalau datanya ganti angkanya ikut berubah
 def solve_day(
     age, algo="milp", avoid=(), must=(), once=(), budget=None,
     seed=0, max_evals=MAX_EVALS, prefer_new=(), differ_from=(),
@@ -589,6 +626,8 @@ def solve_day(
     # metaheuristik, kalau gagal yang dipakai hasil MILP tadi
     prob.budget = food_budget
     prob.soft_akg = short
+    prob.shown = prob.data["kode"].isin(prefer_new).to_numpy()
+    prob.previous = [prob.data["kode"].isin(menu).to_numpy() for menu in differ_from]
     r_algo = RUNNERS[algo](prob, seed, max_evals, **TUNED[algo])
     if r_algo is not None:
         return {**r_algo, **info}
@@ -622,19 +661,46 @@ def food_codes(r, parts=tuple(PART_LABEL)):
 
 # buat sampai n menu yang beda, berhenti kalau udah gak ada bahan baru yang bisa masuk
 # message diisi kalau jumlah menunya kurang dari n
+#
+# aturannya sama buat MILP, GA, BPSO, dan PSO, yang beda cuma cara mencarinya:
+# - bahan lama masih boleh dipakai, tapi sesedikit mungkin
+# - kalau bahan lama dilarang total, AKG susah terpenuhi karena pilihan bahannya makin sedikit
+#
+# cara menyebar harga menu:
+# - batas harga tiap menu naik bertahap, dari biaya termurah sampai anggaran
+# - di tiap batas dicari menu yang bahan barunya paling banyak dulu, baru yang termurah
+# - batas ini cuma batas atas, jadi porsi gak diperbesar supaya anggaran habis
+# kenapa jarak harganya tetap gak persis rata:
+# - harga ikut bahan yang kepilih, bukan dipaksa sama dengan batasnya
+# kenapa dulu lompat-lompat:
+# - semua menu langsung boleh sampai anggaran penuh, jadi harganya gak diatur sama sekali
+# kenapa anggaran besar hasilnya bisa mirip:
+# - menu cuma semahal bahan yang dipakai, anggaran yang gak kepakai gak mengubah apa-apa
+# kenapa minta 50 menu bisa keluar lebih sedikit:
+# - tiap menu wajib bawa minimal satu bahan baru, kalau sudah gak ada yang bisa masuk ya berhenti
 def alternatives(
     age, n=MAX_MENUS, differ=DIFFER_DEFAULT, algo="milp", avoid=(), must=(), once=(), budget=None, seed=0,
 ):
     parts = differ or list(PART_LABEL)
     menus, shown, message, min_cost = [], set(), "", None
     for k in range(n):
-        # untuk metaheuristik, bahan yang udah muncul dilarang di menu berikutnya
-        banned = set(avoid) if algo == "milp" else set(avoid) | shown
         previous = [food_codes(r) for r in menus]
+
+        # batas harga bertahap kalau anggarannya cukup
+        batas = budget
+        if k > 0 and budget is not None and budget > min_cost:
+            batas = min_cost + (budget - min_cost) * k / (n - 1)
         r = solve_day(
-            age, algo, banned, must, once, budget,
+            age, algo, avoid, must, once, batas,
             seed=seed + k, prefer_new=shown, differ_from=previous,
         )
+
+        # gak ada bahan baru di batas ini, coba sampai anggaran penuh
+        if batas != budget and not (r["ok"] and food_codes(r, parts) - shown - set(must)):
+            r = solve_day(
+                age, algo, avoid, must, once, budget,
+                seed=seed + k, prefer_new=shown, differ_from=previous,
+            )
         if k == 0:
             min_cost = r.get("min_cost")
         if not r["ok"]:
