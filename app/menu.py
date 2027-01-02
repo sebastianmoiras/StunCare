@@ -61,18 +61,18 @@ with st.sidebar:
     min_budget = M.MIN_BUDGET[age]
     st.session_state["anggaran"] = max(min_budget, st.session_state.get("anggaran", 20_000))
     budget = st.select_slider(
-        "Anggaran per hari (bahan + minyak goreng)",
+        "Anggaran bahan makanan anak per hari",
         range(min_budget, M.MAX_BUDGET + 1, M.BUDGET_STEP),
         format_func=M.rp,
         key="anggaran",
+        help="Sudah termasuk minyak goreng.",
     )
     n_menus = st.slider(
         "Jumlah menu maksimal",
         min_value=1,
         max_value=M.MAX_MENUS,
         value=M.MAX_MENUS,
-        help="Menu ditambah selama masih ada bahan baru yang muat dalam anggaran, sampai batas ini. "
-             "Makin banyak menu, makin lama hitungnya.",
+        help="Bisa lebih sedikit kalau anggarannya tidak cukup untuk menu berikutnya.",
     )
 
     go = st.button(
@@ -81,11 +81,6 @@ with st.sidebar:
         type="primary",
         width="stretch",
     )
-    st.caption(
-        "Kalau anggaran cukup, menu pertama adalah menu termurah yang memenuhi AKG dan menu berikutnya menjadi "
-        "variasi. Kalau anggaran kurang, yang ditampilkan adalah menu dengan pemenuhan gizi terbaik."
-    )
-
     with st.expander("Preferensi bahan", icon=":material/tune:"):
         codes = list(M.FOODS.sort_values(["posisi", "nama_bahan"])["kode"])
         must = st.multiselect(
@@ -103,43 +98,8 @@ with st.sidebar:
             help="Tidak akan muncul di menu mana pun.",
         )
 
-    with st.expander("Aturan variasi", icon=":material/shuffle:"):
-        differ = st.multiselect(
-            "Antar menu alternatif, bagian ini sebisa mungkin berbeda",
-            list(M.PART_LABEL),
-            M.DIFFER_DEFAULT,
-            format_func=M.PART_LABEL.get,
-            placeholder="Pilih bagian…",
-            help="Menu berikutnya memakai sesedikit mungkin bahan bagian ini yang sudah muncul, lalu yang termurah, "
-                 "dan tetap dalam anggaran. Makanan pokok boleh sama.",
-        )
-        once = st.multiselect(
-            "Dalam 1 hari, bahan bagian ini juga tidak boleh diulang",
-            [p for p in M.PART_LABEL if p not in M.NO_REPEAT_POSITIONS],
-            format_func=M.PART_LABEL.get,
-            placeholder="Pilih bagian…",
-            help="Lauk, sayur, dan buah sudah pasti tidak diulang dalam 1 hari. Di sini bisa ditambah makanan pokok, "
-                 "tapi biayanya bisa naik.",
-        )
-
     with st.expander("Pengaturan lanjutan (untuk penguji)", icon=":material/science:"):
         algo = ALGOS[st.selectbox("Metode", list(ALGOS))]
-        evals = f"{M.MAX_EVALS:,}".replace(",", ".")
-        seed = 0
-        if algo != "milp":
-            st.caption(
-                f"{evals} evaluasi, parameter hasil tuning skripsi (#5.5). Aturan menunya sama dengan MILP. Kalau "
-                "anggaran kurang, metode ini mencari menu dalam anggaran dengan kekurangan gizi sekecil mungkin. "
-                "Kalau tidak menemukan menu, hasilnya ditampilkan sebagai gagal."
-            )
-            seed = st.number_input(
-                "Seed angka acak",
-                min_value=0,
-                max_value=10_000,
-                value=0,
-                help="Bawaan 0, ditetapkan sebelum melihat hasil. Mengganti seed hanya menunjukkan variasi "
-                     "antar-run, bukan cara mencari menu yang lebih baik.",
-            )
 
 # ==== Judul ====
 
@@ -273,7 +233,7 @@ def show_shopping(menu, nomor):
 
 # seluruh hasil, dari status anggaran sampai detail menu
 def show_results():
-    menus, message, min_cost, n_failed, budget, n_menus = st.session_state["hasil"]
+    menus, message, min_cost, failed, budget = st.session_state["hasil"]
     metode = st.session_state["metode"].upper()
 
     if min_cost and min_cost > budget:
@@ -281,39 +241,25 @@ def show_results():
         if menus:
             pesan += "Menu di bawah ini adalah menu terbaik dalam anggaran, tapi belum memenuhi AKG. "
         st.warning(pesan + f"Perlu tambahan {M.rp(min_cost - budget)} supaya AKG terpenuhi.")
-    elif min_cost and metode != "MILP":
-        st.markdown(
-            f"Anggaran {M.rp(budget)} mencukupi. Biaya minimum untuk memenuhi AKG adalah {M.rp(min_cost)} (dihitung MILP)."
-        )
     elif min_cost:
-        st.markdown(
-            f"Anggaran {M.rp(budget)} mencukupi. Biaya menu termurah yang memenuhi AKG adalah {M.rp(min_cost)}, "
-            "sedangkan menu lainnya adalah variasi yang masih dalam anggaran."
-        )
+        sumber = "" if metode == "MILP" else " (dihitung MILP)"
+        st.markdown(f"Anggaran {M.rp(budget)} mencukupi. Biaya minimum untuk memenuhi AKG adalah {M.rp(min_cost)}{sumber}.")
     if not menus:
-        if n_failed:
-            message = f"{metode}: {n_failed} dari {n_menus} menu gagal ditemukan. {message}"
         st.error(message)
         return
-    if n_failed:
-        st.warning(f"{metode}: {n_failed} dari {n_menus} menu gagal ditemukan.")
-
-    ringkasan = (
-        f"Dengan anggaran {M.rp(budget)} tersedia {len(menus)} menu dengan {M.count_foods(menus, M.DIFFER_DEFAULT)} "
-        "jenis lauk, sayur, dan buah yang berbeda."
-    )
-    if len(menus) == n_menus:
-        ringkasan += " Jumlah ini dibatasi oleh pengaturan jumlah menu maksimal, variasi lain masih tersedia."
-    st.markdown(ringkasan)
+    if failed:
+        st.warning(f"Menu ke-{len(menus) + 1} gagal ditemukan. {message}")
+    if len(menus) > 1:
+        st.markdown("Menu 1 paling murah. Menu berikutnya pakai lauk, sayur, dan buah yang belum muncul.")
 
     # jumlah bahan unik per bagian dari semua menu, bahan yang muncul berkali-kali dihitung sekali
-    for kolom, bagian in zip(st.columns(len(M.DIFFER_DEFAULT)), M.DIFFER_DEFAULT):
+    for kolom, bagian in zip(st.columns(len(M.DIFFER_PARTS)), M.DIFFER_PARTS):
         kolom.metric(M.PART_LABEL[bagian], M.count_foods(menus, [bagian]), border=True)
-    if message:
+    if message and not failed:
         st.caption(message)
 
-    # urutkan dari gizi terbaik lalu termurah
-    menus = sorted(menus, key=lambda r: (-round(r["min_pct"], 1) if r["short"] else 0, r["cost"]))
+    # urutkan dari yang termurah
+    menus = sorted(menus, key=lambda r: r["cost"])
     biaya = [M.rp(r["cost"] + M.OIL_COST) for r in menus]
 
     st.subheader("Pilihan menu")
@@ -327,11 +273,7 @@ def show_results():
         tabel.insert(1, "Jenis", ["Termurah"] + ["Variasi"] * (len(menus) - 1))
         tabel["Selisih dari termurah"] = [M.rp(r["cost"] - menus[0]["cost"]) for r in menus]
 
-    # bahan baru dihitung dari urutan tabel, yaitu bahan yang belum ada di menu-menu di atasnya
-    jumlah = [M.count_foods(menus[:i], M.DIFFER_DEFAULT) for i in range(len(menus) + 1)]
-    tabel["Bahan baru"] = np.diff(jumlah)
     st.dataframe(tabel, hide_index=True)
-    st.caption("Bahan baru adalah jumlah lauk, sayur, dan buah yang belum ada di menu-menu di atasnya.")
 
     pick = st.selectbox("Lihat detail", range(len(menus)), format_func=lambda i: f"Menu {i + 1} · {biaya[i]}")
     r = menus[pick]
@@ -364,15 +306,12 @@ if go:
         hasil = make_menus(
             age=age,
             n=n_menus,
-            differ=differ,
             algo=algo,
             avoid=avoid,
             must=must,
-            once=once,
             budget=budget,
-            seed=seed,
         )
-    st.session_state["hasil"] = (*hasil, budget, n_menus)
+    st.session_state["hasil"] = (*hasil, budget)
     st.session_state["metode"] = algo
 if "hasil" in st.session_state:
     with area.container():
