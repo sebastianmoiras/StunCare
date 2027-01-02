@@ -16,6 +16,12 @@ ALGOS = {
     "PSO": "pso",
 }
 
+# pilihan variasi, (kode di model, jumlah menu awal)
+VARIATIONS = {
+    "Sebagian beda": ("sebagian", 5),
+    "Semua beda": ("semua", 4),
+}
+
 SLOT_LABEL = {
     "pagi": "Makan pagi",
     "selingan pagi": "Selingan pagi",
@@ -67,11 +73,20 @@ with st.sidebar:
         key="anggaran",
         help="Sudah termasuk minyak goreng.",
     )
+    pilihan = st.segmented_control(
+        "Variasi antar menu",
+        list(VARIATIONS),
+        default="Sebagian beda",
+        required=True,
+        help="Sebagian beda: separuh lauk, sayur, dan buah boleh sama, jadi harganya mirip. "
+             "Semua beda: tidak ada yang sama, jadi menu berikutnya lebih mahal. Makanan pokok boleh sama.",
+    )
+    variation, menu_awal = VARIATIONS[pilihan]
     n_menus = st.slider(
         "Jumlah menu maksimal",
         min_value=1,
-        max_value=M.MAX_MENUS,
-        value=M.MAX_MENUS,
+        max_value=M.MAX_MENUS[variation],
+        value=menu_awal,
         help="Bisa lebih sedikit kalau anggarannya tidak cukup untuk menu berikutnya.",
     )
 
@@ -233,7 +248,7 @@ def show_shopping(menu, nomor):
 
 # seluruh hasil, dari status anggaran sampai detail menu
 def show_results():
-    menus, message, min_cost, failed, budget = st.session_state["hasil"]
+    menus, message, min_cost, failed, budget, variation, beda = st.session_state["hasil"]
     metode = st.session_state["metode"].upper()
 
     if min_cost and min_cost > budget:
@@ -249,8 +264,10 @@ def show_results():
         return
     if failed:
         st.warning(f"Menu ke-{len(menus) + 1} gagal ditemukan. {message}")
-    if len(menus) > 1:
+    if len(menus) > 1 and variation == "semua":
         st.markdown("Menu 1 paling murah. Menu berikutnya pakai lauk, sayur, dan buah yang belum muncul.")
+    elif len(menus) > 1:
+        st.markdown(f"Tiap menu beda minimal {beda} dari {M.N_DIFFER} lauk, sayur, dan buah.")
 
     # jumlah bahan unik per bagian dari semua menu, bahan yang muncul berkali-kali dihitung sekali
     for kolom, bagian in zip(st.columns(len(M.DIFFER_PARTS)), M.DIFFER_PARTS):
@@ -310,8 +327,10 @@ if go:
             avoid=avoid,
             must=must,
             budget=budget,
+            variation=variation,
         )
-    st.session_state["hasil"] = (*hasil, budget)
+    beda = M.N_DIFFER - M.count_max_same(must)
+    st.session_state["hasil"] = (*hasil, budget, variation, beda)
     st.session_state["metode"] = algo
 if "hasil" in st.session_state:
     with area.container():

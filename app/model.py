@@ -39,10 +39,11 @@ POSITIONS = [(waktu, pos) for waktu, isi in CFG["SLOT_TEMPLATE"] for pos in isi]
 # toleransi pembulatan komputer, violation sampai angka ini dianggap 0
 TOL = 1e-9
 
-# jumlah menu paling banyak di aplikasi, kenapa 4:
-# - lauk, sayur, dan buah gak dipakai lagi di menu berikutnya, jadi pilihannya makin sedikit
-# - tanpa batas anggaran pun menu ke-5 udah gak ada yang memenuhi AKG di kedua umur (dibuktikan MILP)
-MAX_MENUS = 4
+# pilihan variasi antar menu, isinya jumlah menu paling banyak
+# - sebagian: tiap menu beda minimal 7 dari 14 lauk, sayur, dan buah, dibatasi 10 supaya nunggunya gak lama
+# - semua: lauk, sayur, dan buah gak dipakai lagi di menu berikutnya, jadi pilihannya makin sedikit
+#   tanpa batas anggaran pun menu ke-5 udah gak ada yang memenuhi AKG di kedua umur (dibuktikan MILP)
+MAX_MENUS = {"sebagian": 10, "semua": 4}
 
 # rentang slider anggaran per hari (Rp), kenapa pakai rentang:
 # - supaya pengguna gak bisa mengisi anggaran yang pasti gagal, ini prinsip error prevention dan constraints
@@ -54,8 +55,29 @@ MIN_BUDGET = {"1-3": 15_000, "4-6": 14_000}
 MAX_BUDGET = 60_000
 BUDGET_STEP = 1_000
 
-# bagian menu yang bahannya gak dipakai lagi di menu berikutnya, makanan pokok boleh sama
+# bagian menu yang dibedakan antar menu, makanan pokok boleh sama
 DIFFER_PARTS = ["lauk_hewani", "lauk_nabati", "sayur", "buah"]
+
+# lauk, sayur, dan buah dalam 1 menu (14 bahan), separuhnya boleh sama dengan tiap menu sebelumnya
+#
+# kenapa minimal 7 bahan beda, ini tradeoff antara variasi dan harga:
+# - makin banyak yang harus beda, makin bervariasi, tapi menunya makin mahal
+# - sudah dicoba pakai MILP, minta 5 menu tanpa batas anggaran
+#   harga = menu ke-5, jenis = lauk, sayur, dan buah yang beda dari 5 menu itu
+#
+#   minimal beda   1-3 tahun             4-6 tahun
+#    1             Rp 17.671, 18 jenis   Rp 16.685, 19 jenis
+#    3             Rp 17.712, 24 jenis   Rp 16.725, 21 jenis
+#    5             Rp 17.838, 25 jenis   Rp 17.001, 24 jenis
+#    7             Rp 18.818, 31 jenis   Rp 17.843, 32 jenis
+#    9             Rp 20.853, 39 jenis   Rp 19.362, 38 jenis
+#   11             Rp 25.162, 48 jenis   Rp 21.853, 48 jenis
+#
+# - di 7, menu ke-5 cuma sekitar Rp 1.200 di atas menu termurah (Rp 17.579 dan Rp 16.627), jenisnya sudah 31-32
+# - di 9 ke atas, menu ke-5 umur 1-3 tahun udah lewat Rp 20.000
+# - ini pilihan desain buat menu alternatif di aplikasi, bukan constraint di eksperimen skripsi
+N_DIFFER = sum(pos in DIFFER_PARTS for waktu, pos in POSITIONS)
+MAX_SAME = N_DIFFER // 2
 
 # berat telur tanpa cangkang per butir (g), hasil penimbangan
 EGG_G = {"HR011": 8.92, "HR002": 54.7, "HR001": 35.3, "HR008": 60.7}
@@ -107,6 +129,12 @@ def age_group(months):
 def position_index(names):
     return [q for q, (waktu, pos) in enumerate(POSITIONS) if pos in names]
 
+# jumlah bahan yang boleh sama dengan satu menu sebelumnya
+# bahan wajib pasti sama di semua menu, jadi kalau lebih dari 7 batasnya ikut naik, tapi minimal 1 bahan tetap beda
+def count_max_same(must):
+    n_must = (FOODS["kode"].isin(must) & FOODS["posisi"].isin(DIFFER_PARTS)).sum()
+    return int(min(max(MAX_SAME, n_must), N_DIFFER - 1))
+
 Q_ANIMAL = position_index(["lauk_hewani"])
 Q_PLANT = position_index(["lauk_nabati"])
 
@@ -117,12 +145,15 @@ ANIMAL_PAIRS = list(zip(Q_ANIMAL[::2], Q_ANIMAL[1::2]))
 
 # semua angka yang dibutuhkan untuk menyusun menu satu kelompok umur
 # must = kode bahan yang wajib ada
+# previous = daftar kode lauk, sayur, dan buah tiap menu sebelumnya, yang boleh sama paling banyak max_same
 class DayProblem:
-    def __init__(self, age, data=FOODS, must=()):
+    def __init__(self, age, data=FOODS, must=(), previous=()):
         self.age = age
         self.data = data.reset_index(drop=True)
         self.posisi = self.data["posisi"].to_numpy()
         self.must = self.data["kode"].isin(must).to_numpy()
+        self.previous = [self.data["kode"].isin(menu).to_numpy() for menu in previous]
+        self.max_same = count_max_same(must)
 
         # gizi dan harga per gram, gizi kosong dihitung 0
         self.A = self.data[MODEL_NUTS].fillna(0.0).to_numpy(float) / 100
@@ -210,9 +241,15 @@ def evaluate_plan(prob, F, G):
 
     violation = over.sum(axis=1) + over_energy + same_kind + repeat + animal_short
 
-    # bahan wajib yang belum masuk, dan biaya yang lewat anggaran
+    # bahan wajib yang belum masuk
     for i in np.where(prob.must)[0]:
         violation = violation + (F != i).all(axis=1)
+
+    # kebanyakan bahan yang sama dengan salah satu menu sebelumnya
+    for sama in prob.previous:
+        violation = violation + np.maximum(0, sama[F].sum(axis=1) - prob.max_same)
+
+    # biaya yang lewat anggaran
     if prob.budget is not None:
         violation = violation + np.maximum(0.0, cost - prob.budget) / prob.budget
 
@@ -337,6 +374,10 @@ def solve_milp(prob, akg_mode="wajib", budget=None, maximize=None):
     constraints = milp_constraints(prob, akg_mode)
     if budget is not None:
         constraints.append(LinearConstraint(biaya, -np.inf, budget))
+
+    # bahan yang sama dengan tiap menu sebelumnya dibatasi
+    for sama in prob.previous:
+        constraints.append(LinearConstraint(baris(u=sama), -np.inf, prob.max_same))
 
     # bahan wajib minimal dipakai 1 kali, yang gak boleh diulang maksimal 1 kali
     max_use = np.where(np.isin(prob.posisi, NO_REPEAT_POSITIONS), 1, 3)
@@ -574,14 +615,16 @@ RUNNERS = {"pso": run_pso, "ga": run_ga, "bpso": run_bpso}
 # semua angka ini ikut harga dan data gizi bahan, kalau datanya ganti angkanya ikut berubah
 #
 # akg_only = True buat menu ke-2 dan seterusnya, kalau AKG gak bisa terpenuhi dalam anggaran langsung berhenti
-def solve_day(age, algo="milp", avoid=(), must=(), budget=None, seed=0, max_evals=MAX_EVALS, akg_only=False):
+def solve_day(
+    age, algo="milp", avoid=(), must=(), budget=None, seed=0, max_evals=MAX_EVALS, akg_only=False, previous=(),
+):
     data = FOODS[~FOODS["kode"].isin(avoid) | FOODS["kode"].isin(must)]
 
     # menu termurah yang memenuhi AKG, anggaran belum dilihat
-    prob = DayProblem(age, data, must)
+    prob = DayProblem(age, data, must, previous)
     r = solve_milp(prob)
     if akg_only and (r is None or (budget is not None and r["cost"] + OIL_COST > budget)):
-        message = "Tidak ada menu lain yang memenuhi AKG dalam anggaran ini dengan lauk, sayur, dan buah yang baru."
+        message = "Tidak ada variasi lain yang memenuhi AKG dalam anggaran ini."
         return {"ok": False, "message": message}
     if r is None:
         return {"ok": False, "message": explain_infeasible(prob)}
@@ -640,24 +683,30 @@ def food_codes(r, parts=tuple(PART_LABEL)):
 
 # buat sampai n menu, aturannya sama buat MILP, GA, BPSO, dan PSO:
 # - menu 1 = model skripsi
-# - menu berikutnya = model yang sama, tapi lauk, sayur, dan buah yang udah muncul dikeluarkan dari data
-# - makanan pokok boleh sama, bahan "Wajib ada" gak ikut dikeluarkan
+# - menu berikutnya = model yang sama, ditambah aturan variasi (variation):
+#   "sebagian" = bahan yang sama dengan tiap menu sebelumnya paling banyak 7 dari 14
+#   "semua"    = lauk, sayur, dan buah yang udah muncul dikeluarkan dari data
+# - makanan pokok boleh sama, bahan "Wajib ada" tetap dipakai di semua menu
 # - berhenti kalau AKG gak bisa terpenuhi lagi dalam anggaran, atau kalau metaheuristiknya gagal
 #
 # kenapa harga menu berikutnya lebih mahal:
-# - bahan yang paling murah udah kepakai di menu sebelumnya, jadi sisanya lebih mahal
-# - jadi jumlah menu yang diminta gak mengubah harga, menu 2 tetap sama mau minta 2 atau 4 menu
-def alternatives(age, n=MAX_MENUS, algo="milp", avoid=(), must=(), budget=None):
-    menus, used, message, min_cost, failed = [], set(), "", None, False
+# - menu 1 udah yang paling murah, jadi begitu bahannya diganti biayanya naik
+# - di "sebagian" naiknya sedikit karena separuh bahan murahnya masih boleh dipakai
+# - jumlah menu yang diminta gak mengubah harga, menu 2 tetap sama mau minta 2 atau 4 menu
+def alternatives(age, n=5, algo="milp", avoid=(), must=(), budget=None, variation="sebagian"):
+    menus, previous, message, min_cost, failed = [], [], "", None, False
     for k in range(n):
-        r = solve_day(age, algo, [*avoid, *used], must, budget, akg_only=k > 0)
+        if variation == "semua":
+            r = solve_day(age, algo, [*avoid, *set().union(*previous)], must, budget, akg_only=k > 0)
+        else:
+            r = solve_day(age, algo, avoid, must, budget, akg_only=k > 0, previous=previous)
         if k == 0:
             min_cost = r.get("min_cost")
         if not r["ok"]:
             message, failed = r["message"], r.get("failed", False)
             break
         menus.append(r)
-        used |= food_codes(r, DIFFER_PARTS)
+        previous.append(food_codes(r, DIFFER_PARTS))
 
         # anggaran kurang, jadi cukup satu menu dengan gizi terbaik
         if r["short"]:

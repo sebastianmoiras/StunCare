@@ -1,6 +1,7 @@
 # Tes model dan aplikasi, hasil MILP di aplikasi harus sama dengan notebook (#5.3)
 
 import sys
+from itertools import combinations
 from pathlib import Path
 
 import pytest
@@ -15,9 +16,15 @@ BUDGET = 20_000
 # anggaran yang pas dengan menu termurah
 TIGHT_BUDGET = M.CFG["MILP_COST"]["1-3"] + M.OIL_COST + 1
 
-# buka halaman Recommendation, geser anggaran, lalu tekan Buat menu
-def run_app(budget):
+# jumlah bahan yang sama paling banyak dari semua pasangan menu
+def most_shared(menus):
+    used = [M.food_codes(r, M.DIFFER_PARTS) for r in menus]
+    return max(len(a & b) for a, b in combinations(used, 2))
+
+# buka halaman Recommendation, pilih variasi, geser anggaran, lalu tekan Buat menu
+def run_app(budget, variasi="Sebagian beda"):
     at = AppTest.from_file(str(APP / "menu.py"), default_timeout=300).run()
+    at.button_group[0].set_value(variasi).run()
     at.select_slider[0].set_value(budget).run()
     at.button[0].click().run()
     assert not at.exception
@@ -38,11 +45,27 @@ def test_menu_follows_all_constraints():
 # angka acuan dihitung MILP tanpa batas anggaran, menu ke-5 udah gak ada di kedua umur
 @pytest.mark.parametrize("age, biaya", [("1-3", [17_579, 24_599, 35_551, 49_335]), ("4-6", [16_627, 22_014, 27_478, 41_409])])
 def test_alternatives_use_new_foods(age, biaya):
-    menus, message, _, failed = M.alternatives(age, M.MAX_MENUS + 1)
+    menus, message, _, failed = M.alternatives(age, 5, variation="semua")
     assert [round(r["cost"] + M.OIL_COST) for r in menus] == biaya
     assert message and not failed
-    used = [M.food_codes(r, M.DIFFER_PARTS) for r in menus]
-    assert len(set().union(*used)) == sum(map(len, used))
+    assert most_shared(menus) == 0
+
+# angka acuan dihitung MILP tanpa batas anggaran
+@pytest.mark.parametrize("age, biaya", [
+    ("1-3", [17_579, 17_786, 18_358, 18_702, 18_818]),
+    ("4-6", [16_627, 16_905, 17_465, 17_551, 17_843]),
+])
+def test_partial_variation_differs_from_every_menu(age, biaya):
+    menus, _, _, _ = M.alternatives(age, 5)
+    assert [round(r["cost"] + M.OIL_COST) for r in menus] == biaya
+    assert most_shared(menus) <= M.MAX_SAME == 7
+
+# bahan wajib lebih dari 7, batas bahan yang sama ikut naik
+def test_partial_variation_with_many_must_foods():
+    must = sorted(M.food_codes(M.solve_day("1-3"), M.DIFFER_PARTS))[:8]
+    menus, _, _, _ = M.alternatives("1-3", 2, must=must)
+    assert len(menus) == 2 and most_shared(menus) == 8
+    assert all(set(must) <= M.food_codes(r) for r in menus)
 
 def test_number_of_menus_does_not_change_prices():
     dua, _, _, _ = M.alternatives("1-3", 2, budget=50_000)
@@ -51,7 +74,7 @@ def test_number_of_menus_does_not_change_prices():
 
 def test_must_food_stays_in_every_menu():
     must = M.FOODS.query("posisi == 'sayur'")["kode"].iloc[0]
-    menus, _, _, _ = M.alternatives("1-3", 2, must=[must], budget=60_000)
+    menus, _, _, _ = M.alternatives("1-3", 2, must=[must], budget=60_000, variation="semua")
     assert len(menus) == 2 and all(must in M.food_codes(r) for r in menus)
 
 def test_must_and_avoid():
@@ -89,8 +112,8 @@ def test_budget_too_small_for_minimum_portions():
     assert not r["ok"] and "porsi minimum" in r["message"]
 
 def test_bigger_budget_gives_more_menus():
-    tight, message, _, _ = M.alternatives("1-3", budget=TIGHT_BUDGET)
-    loose, _, _, _ = M.alternatives("1-3", budget=30_000)
+    tight, message, _, _ = M.alternatives("1-3", budget=TIGHT_BUDGET, variation="semua")
+    loose, _, _, _ = M.alternatives("1-3", budget=30_000, variation="semua")
     assert len(tight) == 1 and len(loose) == 2 and message
     assert all(r["cost"] + M.OIL_COST <= 30_000 + 0.01 for r in loose)
 
@@ -118,8 +141,14 @@ def test_evaluation_page_matches_notebook():
     assert hasil["GA vs PSO"] == "GA lebih baik" and hasil["GA vs BPSO"] == "Seri"
 
 def test_streamlit_app_runs():
-    at = run_app(30_000)
+    at = run_app(20_000)
+    assert at.slider[1].max == 10
     assert any("mencukupi" in m.value for m in at.markdown)
+    assert any("beda minimal 7 dari 14" in m.value for m in at.markdown)
+
+def test_streamlit_app_all_different():
+    at = run_app(30_000, "Semua beda")
+    assert at.slider[1].max == 4
     assert any("lauk, sayur, dan buah yang belum muncul" in m.value for m in at.markdown)
 
 def test_streamlit_app_with_small_budget():
@@ -145,15 +174,15 @@ def test_meta_failed_stops_without_milp_menu():
     assert not menus and failed
     assert "PSO tidak menemukan menu" in message
 
-# aturannya harus sama dengan MILP: AKG terpenuhi, dalam anggaran, dan lauk, sayur, buahnya baru semua
+# aturannya harus sama dengan MILP: AKG terpenuhi, dalam anggaran, dan bahan yang sama gak lewat batas
+@pytest.mark.parametrize("variation, batas", [("sebagian", 7), ("semua", 0)])
 @pytest.mark.parametrize("algo", ["ga", "bpso", "pso"])
-def test_meta_same_variation_rules_as_milp(algo):
-    menus, _, _, failed = M.alternatives("1-3", 2, algo=algo, budget=60_000)
+def test_meta_same_variation_rules_as_milp(algo, variation, batas):
+    menus, _, _, failed = M.alternatives("1-3", 2, algo=algo, budget=60_000, variation=variation)
     assert menus and (len(menus) == 2 or failed)
     for r in menus:
         assert r["min_pct"] >= 99.95 and r["cost"] + M.OIL_COST <= 60_000 + 0.01
-    used = [M.food_codes(r, M.DIFFER_PARTS) for r in menus]
-    assert len(set().union(*used)) == sum(map(len, used))
+    assert len(menus) == 1 or most_shared(menus) <= batas
 
 def test_meta_must_food_is_included():
     must = M.FOODS.query("posisi == 'sayur'")["kode"].iloc[0]
