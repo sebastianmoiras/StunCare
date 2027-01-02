@@ -40,19 +40,45 @@ POSITIONS = [(waktu, pos) for waktu, isi in CFG["SLOT_TEMPLATE"] for pos in isi]
 TOL = 1e-9
 
 # pilihan variasi antar menu, isinya jumlah menu paling banyak
-# - sebagian: tiap menu beda minimal 7 dari 14 lauk, sayur, dan buah, dibatasi 10 supaya nunggunya gak lama
-# - semua: lauk, sayur, dan buah gak dipakai lagi di menu berikutnya, jadi pilihannya makin sedikit
-#   tanpa batas anggaran pun menu ke-5 udah gak ada yang memenuhi AKG di kedua umur (dibuktikan MILP)
+#
+# sebagian = 10, tiap menu beda minimal 7 dari 14 lauk, sayur, dan buah
+# - ini pilihan desain supaya nunggunya gak lama, bukan batas mentok
+# - 10 menu butuh sekitar 1 sampai 1,5 menit di laptop (MILP)
+#
+# semua = 4, lauk, sayur, dan buah gak dipakai lagi di menu berikutnya
+# - ini batas mentok, yang bikin habis lauk hewani selain ikan
+# - tiap makan berat isinya 2 lauk hewani yang jenisnya beda, jadi ikan paling banyak 3 sehari
+# - berarti tiap menu butuh minimal 3 lauk hewani selain ikan
+# - bahannya cuma 13 (6 daging, 4 telur, 3 unggas), 13 / 3 = 4 menu
+# - dicek pakai MILP tanpa batas anggaran, menu ke-5 memang gak ada di kedua umur
 MAX_MENUS = {"sebagian": 10, "semua": 4}
 
 # rentang slider anggaran per hari (Rp), kenapa pakai rentang:
 # - supaya pengguna gak bisa mengisi anggaran yang pasti gagal, ini prinsip error prevention dan constraints
 #   dari Nielsen Norman Group: https://www.nngroup.com/articles/slips/
-# - paling kecil = batas porsi Rp 14.783 (1-3 tahun) dan Rp 13.147 (4-6 tahun), dibulatkan ke atas
-# - paling besar Rp 60.000, soalnya menu termahal (menu ke-4, 1-3 tahun) cuma Rp 49.335
-# - kalau ada bahan yang dihindari atau diwajibkan, batas porsinya bisa naik, jadi pesan anggaran kurang tetap dipakai
+#
+# paling kecil Rp 15.000 (1-3 tahun) dan Rp 14.000 (4-6 tahun):
+# - biaya termurah buat mengisi semua posisi dengan porsi minimum itu Rp 14.783 dan Rp 13.147, dibulatkan ke atas
+# - di bawah itu menu sehari gak bisa disusun, di atasnya bisa tapi AKG belum tentu terpenuhi
+# - kalau ada bahan yang dihindari atau diwajibkan, biayanya bisa naik, jadi pesan anggaran kurang tetap dipakai
+#
+# paling besar Rp 100.000, angkanya dari MILP dan ditulis urut 1-3 tahun lalu 4-6 tahun:
+# - bahan termahal dari tiap bagian diwajibkan sekaligus: Rp 92.131 dan Rp 91.687
+#   pokok jali, hewani kepiting, sayur daun kacang ma, buah kranji
+#   nabati kacang bogor (1-3 tahun) atau mete (4-6 tahun), soalnya mete gak bisa masuk menu 1-3 tahun
+#   termahal di sini artinya biaya di porsi minimumnya paling tinggi
+# - 1 bahan termahal diwajibkan (kranji): Rp 51.021 dan Rp 50.123
+# - 3 bahan termahal diwajibkan (kranji, daun kacang ma, purut): Rp 86.140 dan Rp 85.268
+# - 6 lauk hewani termahal diwajibkan: Rp 58.100 dan Rp 58.176
+# - GA, BPSO, dan PSO gak bisa lewat anggaran karena anggaran jadi constraint
+#   tanpa batas anggaran pun (run final skripsi) menu PSO yang feasible paling mahal Rp 67.557
+#
+# Rp 100.000 itu pilihan desain, bukan batas mutlak:
+# - 4 bahan termahal diwajibkan (tadi + kepiting) bisa Rp 100.765 di 1-3 tahun, nanti app bilang anggarannya kurang
+# - menu termahal yang masih lolos aturan Rp 780.116 dan Rp 994.653, tapi gak wajar
+#   misalnya purut 1,3 kg sehari, jadi slidernya gak dibuat setinggi itu
 MIN_BUDGET = {"1-3": 15_000, "4-6": 14_000}
-MAX_BUDGET = 60_000
+MAX_BUDGET = 100_000
 BUDGET_STEP = 1_000
 
 # bagian menu yang dibedakan antar menu, makanan pokok boleh sama
